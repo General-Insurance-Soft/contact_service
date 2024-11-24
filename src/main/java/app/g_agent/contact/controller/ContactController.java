@@ -1,21 +1,26 @@
-package app.g_agent.controller;
+package app.g_agent.contact.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
 
-import app.g_agent.model.Contact;
-import app.g_agent.repository.ContactRepository;
+import app.g_agent.contact.model.Contact;
+import app.g_agent.contact.repository.ContactRepository;
 
-@Controller
+@RestController
 @RequestMapping(path = "/demo")
 public class ContactController {
     @Autowired
     private ContactRepository contactRepository;
+
+    @GetMapping(path = "/") // Map ONLY GET Requests
+    public @ResponseBody String index() {
+        return "Test api";
+    }
 
     @PostMapping(path = "/add") // Map ONLY POST Requests
     public @ResponseBody String addNewUser(@RequestParam String name, @RequestParam String email) {

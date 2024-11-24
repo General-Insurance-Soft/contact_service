@@ -1,4 +1,4 @@
-package app.g_agent.model;
+package app.g_agent.contact.model;
 
 import java.util.UUID;
 

@@ -1,4 +1,4 @@
-package app.g_agent.model;
+package app.g_agent.contact.model;
 
 import java.util.UUID;
 
@@ -6,6 +6,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToOne;
 
 @Entity
 public class Contact {
@@ -19,6 +20,7 @@ public class Contact {
     private Gender gender;
     private String email;
     private String phone;
+    @OneToOne
     private Address address;
     private String company;
     private String jobTitle;
