@@ -1,11 +1,9 @@
 package app.g_agent.contact.repository;
 
-import java.util.UUID;
-
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import app.g_agent.contact.model.Contact;
 
-public interface ContactRepository extends CrudRepository<Contact, UUID>{
+public interface ContactRepository extends JpaRepository<Contact, Long> {
 
 }
