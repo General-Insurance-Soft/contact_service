@@ -1,62 +1,128 @@
 package app.g_agent.contact.model;
 
-import java.util.UUID;
+import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 
 @Entity
 public class Address {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private UUID id;
-    private String street;
-    private String ward;
-    private String subCounty;
-    private String county;
-    private String country;
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
+	private Long id;
 
-    public String getStreet() {
-        return street;
-    }
+	private String address;
+	private String locality;
+	private String town;
 
-    public void setStreet(String street) {
-        this.street = street;
-    }
+	@Column(name = "administrative_area")
+	private String administrativeArea;
 
-    public String getWard() {
-        return ward;
-    }
+	@Column(name = "postal_code")
+	private String postalCode;
 
-    public void setWard(String ward) {
-        this.ward = ward;
-    }
+	@Column(name = "country_code")
+	private String countryCode;
 
-    public String getSubCounty() {
-        return subCounty;
-    }
+	@OneToMany
+	private Set<AddressMetadata> addressMetadata = new HashSet<>();
 
-    public void setSubCounty(String subCounty) {
-        this.subCounty = subCounty;
-    }
+	@CreatedDate
+	@Column(updatable = false, name = "created_at", nullable = false)
+	private LocalDateTime createdAt;
 
-    public String getCounty() {
-        return county;
-    }
+	@LastModifiedDate
+	@Column(name = "updated_at", nullable = false)
+	private LocalDateTime updatedAt;
 
-    public void setCounty(String county) {
-        this.county = county;
-    }
+	public Long getId() {
+		return id;
+	}
 
-    public String getCountry() {
-        return country;
-    }
+	public void setId(Long id) {
+		this.id = id;
+	}
 
-    public void setCountry(String country) {
-        this.country = country;
-    }
+	public String getAddress() {
+		return address;
+	}
+
+	public void setAddress(String address) {
+		this.address = address;
+	}
+
+	public String getLocality() {
+		return locality;
+	}
+
+	public void setLocality(String locality) {
+		this.locality = locality;
+	}
+
+	public String getTown() {
+		return town;
+	}
+
+	public void setTown(String town) {
+		this.town = town;
+	}
+
+	public String getAdministrativeArea() {
+		return administrativeArea;
+	}
+
+	public void setAdministrativeArea(String administrativeArea) {
+		this.administrativeArea = administrativeArea;
+	}
+
+	public String getPostalCode() {
+		return postalCode;
+	}
+
+	public void setPostalCode(String postalCode) {
+		this.postalCode = postalCode;
+	}
+
+	public String getCountryCode() {
+		return countryCode;
+	}
+
+	public void setCountryCode(String countryCode) {
+		this.countryCode = countryCode;
+	}
+
+	public Set<AddressMetadata> getAddressMetadata() {
+		return addressMetadata;
+	}
+
+	public void setAddressMetadata(Set<AddressMetadata> addressMetadata) {
+		this.addressMetadata = addressMetadata;
+	}
+
+	public LocalDateTime getCreatedAt() {
+		return createdAt;
+	}
+
+	public void setCreatedAt(LocalDateTime createdAt) {
+		this.createdAt = createdAt;
+	}
+
+	public LocalDateTime getUpdatedAt() {
+		return updatedAt;
+	}
+
+	public void setUpdatedAt(LocalDateTime updatedAt) {
+		this.updatedAt = updatedAt;
+	}
 
 }
