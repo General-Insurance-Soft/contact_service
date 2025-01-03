@@ -96,10 +96,8 @@ public class ContactGroupService {
 		}
 		logger.info("Valuew extracted from jwt for user-id ===============> "
 				+ jwtService.getTokenValue(jwtService.getJWT(request), "user-id"));
-		Long userId = (Long) jwtService.getTokenValue(jwtService.getJWT(request), "user-id");
-		Long organizationId = (Long) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id");
-		contactGroup.setUpdatedBy(userId);
-		contactGroup.setOrganizationId(organizationId);
+		int userId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "user-id");
+		contactGroup.setUpdatedBy(Long.valueOf(userId));
 
 		try {
 			contactGroupRepository.save(contactGroup);

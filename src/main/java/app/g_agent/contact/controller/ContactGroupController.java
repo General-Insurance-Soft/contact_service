@@ -52,7 +52,7 @@ public class ContactGroupController {
 
 	@PutMapping("/update")
 	public ResponseEntity<?> updateContactGroup(HttpServletRequest request,
-			@Valid @RequestBody ContactGroupDto contactGroupDto, @RequestParam Long id) {
+			@RequestBody ContactGroupDto contactGroupDto, @RequestParam Long id) {
 		Message message = new Message();
 		logger.info("Update contact group DTO from requerst 3=======>" + id);
 
