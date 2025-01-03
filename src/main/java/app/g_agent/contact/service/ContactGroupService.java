@@ -13,6 +13,7 @@ import app.g_agent.contact.model.Contact;
 import app.g_agent.contact.model.ContactGroup;
 import app.g_agent.contact.repository.ContactGroupRepository;
 import app.g_agent.contact.repository.ContactRepository;
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
 
 @Service
@@ -22,10 +23,14 @@ public class ContactGroupService {
 
 	private ContactGroupRepository contactGroupRepository;
 	private ContactRepository contactRepository;
+	private JwtService jwtService;
 
-	public ContactGroupService(ContactGroupRepository contactGroupRepository, ContactRepository contactRepository) {
+	public ContactGroupService(ContactGroupRepository contactGroupRepository, ContactRepository contactRepository,
+			JwtService jwtService) {
 		this.contactGroupRepository = contactGroupRepository;
 		this.contactRepository = contactRepository;
+		this.jwtService = jwtService;
+
 	}
 
 	public ContactGroup getContactGroupById(Long id) {
@@ -44,9 +49,57 @@ public class ContactGroupService {
 
 		}
 
-		Long orgId = contactGroupDto.getOrganizationId();
-		contactGroup.setOrganizationId(orgId);
 		contactGroup.setName(contactGroupDto.getName());
+		logger.info("Value extracted from jwt for user-id ===============> "
+				+ jwtService.getTokenValue(jwtService.getJWT(request), "user-id"));
+
+		logger.info("Value extracted from jwt for organization-id ===============> "
+				+ jwtService.getTokenValue(jwtService.getJWT(request), "organization-id"));
+
+		int userId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "user-id");
+		int organizationId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id");
+		contactGroup.setUpdatedBy(Long.valueOf(userId));
+		contactGroup.setOrganizationId(Long.valueOf(organizationId));
+
+		try {
+			contactGroupRepository.save(contactGroup);
+		} catch (DataIntegrityViolationException ex) {
+			if (ex.getCause() instanceof org.hibernate.exception.ConstraintViolationException) {
+				logger.info("Role error ==========> id: " + ex.getMessage());
+				throw new Exception("This contact group already exists.");
+			}
+			throw ex; // Rethrow if not related to constraint violation
+		}
+
+	}
+
+	private void handleEmptyContactGroupDto() throws Exception {
+		throw new Exception("This contact group request is empty.");
+	}
+
+	public void updateContactGroup(HttpServletRequest request, ContactGroupDto contactGroupDto, Long id)
+			throws Exception {
+		ContactGroup contactGroup = this.getContactGroupById(id);
+		if (contactGroupDto.getContact() != null) {
+			if (!contactGroupDto.getContact().isEmpty()) {
+				Set<Contact> contacts = new HashSet<>(contactRepository.findAllById(contactGroupDto.getContact()));
+				contactGroup.setContact(contacts);
+			}
+
+		}
+
+		if (contactGroupDto.getName() != null) {
+			if (contactGroupDto.getName().trim().replaceAll("\\s", "") != "") {
+				contactGroup.setName(contactGroupDto.getName());
+			}
+
+		}
+		logger.info("Valuew extracted from jwt for user-id ===============> "
+				+ jwtService.getTokenValue(jwtService.getJWT(request), "user-id"));
+		Long userId = (Long) jwtService.getTokenValue(jwtService.getJWT(request), "user-id");
+		Long organizationId = (Long) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id");
+		contactGroup.setUpdatedBy(userId);
+		contactGroup.setOrganizationId(organizationId);
 
 		try {
 			contactGroupRepository.save(contactGroup);

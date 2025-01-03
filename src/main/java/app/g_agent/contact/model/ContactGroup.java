@@ -47,9 +47,20 @@ public class ContactGroup {
 	@Column(name = "organization_id", nullable = false)
 	private Long organizationId;
 
+	private Long updatedBy;
+
 	// Setter getters
+
 	public Set<Contact> getContact() {
 		return contact;
+	}
+
+	public Long getUpdatedBy() {
+		return updatedBy;
+	}
+
+	public void setUpdatedBy(Long updatedBy) {
+		this.updatedBy = updatedBy;
 	}
 
 	public void setContact(Set<Contact> contact) {

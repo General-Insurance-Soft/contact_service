@@ -26,9 +26,19 @@ public class ContactGroupDto {
 
 	private Set<Long> contact;
 
-	@NotNull(message = "organization_id must not be null")
-	@JsonProperty("organization_id")
+	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	private Long organizationId;
+
+	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
+	private Long updatedBy;
+
+	public Long getUpdatedBy() {
+		return updatedBy;
+	}
+
+	public void setUpdatedBy(Long updatedBy) {
+		this.updatedBy = updatedBy;
+	}
 
 	public Long getId() {
 		return id;

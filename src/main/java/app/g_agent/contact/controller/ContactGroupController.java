@@ -2,12 +2,13 @@ package app.g_agent.contact.controller;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import app.g_agent.contact.commons.Message;
@@ -23,8 +24,11 @@ public class ContactGroupController {
 
 	private static final Logger logger = LoggerFactory.getLogger(ContactGroupController.class);
 
-	@Autowired
 	private ContactGroupService contactGroupService;
+
+	public ContactGroupController(ContactGroupService contactGroupService) {
+		this.contactGroupService = contactGroupService;
+	}
 
 	@PostMapping("/create")
 	public ResponseEntity<?> createContactGroup(HttpServletRequest request,
@@ -43,6 +47,26 @@ public class ContactGroupController {
 		}
 		message.setName("Success");
 		message.setMessage("Contact Group created successfully");
+		return ResponseEntity.ok(message);
+	}
+
+	@PutMapping("/update")
+	public ResponseEntity<?> updateContactGroup(HttpServletRequest request,
+			@Valid @RequestBody ContactGroupDto contactGroupDto, @RequestParam Long id) {
+		Message message = new Message();
+		logger.info("Update contact group DTO from requerst 3=======>" + id);
+
+		try {
+			contactGroupService.updateContactGroup(request, contactGroupDto, id);
+		} catch (Exception ex) {
+
+			message.setName("Error");
+			message.setMessage(ex.getMessage());
+			return ResponseEntity.status(403).body(message);
+
+		}
+		message.setName("Success");
+		message.setMessage("Contact Group updated successfully");
 		return ResponseEntity.ok(message);
 	}
 }
