@@ -111,4 +111,12 @@ public class ContactGroupService {
 
 	}
 
+	public void deleteContactGroup(Long id) throws Exception {
+
+		logger.info("Delete contact group id ===============> " + id);
+
+		contactGroupRepository.deleteById(id);
+
+	}
+
 }

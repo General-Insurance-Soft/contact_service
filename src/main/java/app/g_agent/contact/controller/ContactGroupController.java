@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -67,6 +68,25 @@ public class ContactGroupController {
 		}
 		message.setName("Success");
 		message.setMessage("Contact Group updated successfully");
+		return ResponseEntity.ok(message);
+	}
+
+	@DeleteMapping("/delete")
+	public ResponseEntity<?> deleteContactGroup(HttpServletRequest request, @RequestParam Long id) {
+		Message message = new Message();
+		logger.info("Delete contact group======>" + id);
+
+		try {
+			contactGroupService.deleteContactGroup(id);
+		} catch (Exception ex) {
+
+			message.setName("Error");
+			message.setMessage(ex.getMessage());
+			return ResponseEntity.status(403).body(message);
+
+		}
+		message.setName("Success");
+		message.setMessage("Contact Group deleted successfully");
 		return ResponseEntity.ok(message);
 	}
 }
