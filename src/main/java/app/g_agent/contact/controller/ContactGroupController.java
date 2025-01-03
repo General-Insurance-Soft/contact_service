@@ -105,4 +105,19 @@ public class ContactGroupController {
 		}
 
 	}
+
+	@GetMapping("/getbyorg")
+	public ResponseEntity<?> getContactGroupByOrganization(HttpServletRequest request, @RequestParam Long id) {
+
+		try {
+			return ResponseEntity.ok(contactGroupService.getContactGroupByOrganizationId(id));
+		} catch (Exception ex) {
+			Message message = new Message();
+			message.setName("Error");
+			message.setMessage(ex.getMessage());
+			return ResponseEntity.status(403).body(message);
+
+		}
+
+	}
 }

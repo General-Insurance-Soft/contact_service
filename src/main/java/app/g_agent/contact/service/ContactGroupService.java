@@ -1,6 +1,7 @@
 package app.g_agent.contact.service;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -35,14 +36,25 @@ public class ContactGroupService {
 
 	public ContactGroup getContactGroupById(Long id) throws Exception {
 
-		Optional <ContactGroup> contactGroup = contactGroupRepository.getContactGroupById(id);
-		if(contactGroup.isPresent()) {
+		Optional<ContactGroup> contactGroup = contactGroupRepository.getContactGroupById(id);
+		if (contactGroup.isPresent()) {
 			return contactGroup.get();
-		}else {
+		} else {
 			throw new Exception("The Contact group does not exist");
 		}
-		
-		
+
+	}
+
+	public List<ContactGroup> getContactGroupByOrganizationId(Long organizationId) throws Exception {
+
+		Optional<List<ContactGroup>> contactGroup = contactGroupRepository
+				.getContactGroupByOrganizationId(organizationId);
+		if (contactGroup.isPresent()) {
+			return contactGroup.get();
+		} else {
+			throw new Exception("The Contact group does not exist");
+		}
+
 	}
 
 	public void createContactGroup(HttpServletRequest request, ContactGroupDto contactGroupDto) throws Exception {
