@@ -1,6 +1,7 @@
 package app.g_agent.contact.service;
 
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 
 import org.slf4j.Logger;
@@ -13,7 +14,6 @@ import app.g_agent.contact.model.Contact;
 import app.g_agent.contact.model.ContactGroup;
 import app.g_agent.contact.repository.ContactGroupRepository;
 import app.g_agent.contact.repository.ContactRepository;
-import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
 
 @Service
@@ -33,10 +33,16 @@ public class ContactGroupService {
 
 	}
 
-	public ContactGroup getContactGroupById(Long id) {
+	public ContactGroup getContactGroupById(Long id) throws Exception {
 
-		ContactGroup contactGroup = contactGroupRepository.getReferenceById(id);
-		return contactGroup;
+		Optional <ContactGroup> contactGroup = contactGroupRepository.getContactGroupById(id);
+		if(contactGroup.isPresent()) {
+			return contactGroup.get();
+		}else {
+			throw new Exception("The Contact group does not exist");
+		}
+		
+		
 	}
 
 	public void createContactGroup(HttpServletRequest request, ContactGroupDto contactGroupDto) throws Exception {
