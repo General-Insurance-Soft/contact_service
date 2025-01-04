@@ -1,6 +1,7 @@
 package app.g_agent.contact.dto;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -23,15 +24,18 @@ public class AddressDto {
 
 	@NotBlank(message = "Administrative area is required")
 	@NotNull(message = "Administrative area is required")
+	@JsonProperty("administrative_area")
 	private String administrativeArea;
 
 	private String postalCode;
 
 	@NotBlank(message = "Country  is required")
 	@NotNull(message = "Country is required")
+	@JsonProperty("country_code")
 	private String countryCode;
 
-	private AddressMetadataDto AddressMetadataDto;
+	@JsonProperty("adress_metadata")
+	private List<AddressMetadataDto> AddressMetadataDto;
 
 	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	private LocalDateTime createdAt;
@@ -95,11 +99,11 @@ public class AddressDto {
 		this.countryCode = countryCode;
 	}
 
-	public AddressMetadataDto getAddressMetadataDto() {
+	public List<AddressMetadataDto> getAddressMetadataDto() {
 		return AddressMetadataDto;
 	}
 
-	public void setAddressMetadataDto(AddressMetadataDto addressMetadataDto) {
+	public void setAddressMetadataDto(List<AddressMetadataDto> addressMetadataDto) {
 		AddressMetadataDto = addressMetadataDto;
 	}
 
