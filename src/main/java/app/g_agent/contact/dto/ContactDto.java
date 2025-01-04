@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import app.g_agent.contact.commons.Gender;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -15,33 +17,37 @@ public class ContactDto {
 
 	@NotBlank(message = "First name is required")
 	@NotNull(message = "First name is required")
+	@JsonProperty("first_name")
 	private String firstName;
 
+	@JsonProperty("second_name")
 	private String secondName;
 
 	@NotBlank(message = "Last name is required")
 	@NotNull(message = "Last name is required")
+	@JsonProperty("last_name")
 	private String lastName;
 
-	@NotBlank(message = "Gender is required")
+	@Enumerated(EnumType.STRING)
 	@NotNull(message = "Gender is required")
 	private Gender gender;
 
 	private String email;
 
-	@NotBlank(message = "First name is required")
+	@NotBlank(message = "Phone is required")
 	@Pattern(regexp = "^(?:\\\\+254|0)(7|1)[0-9]{8}$", message = "Invalid  phone number. Must start with +254 or 0, followed by 7 or 1, and 8 digits.")
 	private String phone;
 
+	@JsonProperty("adress")
+//	@NotNull(message = "Address is required")
 	private AddressDto addressDto;
 
-	private String company;
+	@NotNull(message = "id_number is required")
+	@JsonProperty("id_number")
+	private String idNumber;
 
-	private String jobTitle;
-
+	@JsonProperty("id_card") // uri to id image blob/storage uri
 	private String idCard;
-
-	private Long organizationId;
 
 	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	private LocalDateTime createdAt;
@@ -76,7 +82,7 @@ public class ContactDto {
 	}
 
 	public void setGender(Gender gender) {
-
+		this.gender = gender;
 	}
 
 	public Gender getGender() {
@@ -107,20 +113,28 @@ public class ContactDto {
 		return this.addressDto;
 	}
 
-	public void setCompany(String company) {
-		this.company = company;
+	public AddressDto getAddressDto() {
+		return addressDto;
 	}
 
-	public String getCompany() {
-		return this.company;
+	public void setAddressDto(AddressDto addressDto) {
+		this.addressDto = addressDto;
 	}
 
-	public void setJobTitle(String jobTitle) {
-		this.jobTitle = jobTitle;
+	public String getIdNumber() {
+		return idNumber;
 	}
 
-	public String getJobTitle() {
-		return this.jobTitle;
+	public void setIdNumber(String idNumber) {
+		this.idNumber = idNumber;
+	}
+
+	public ContactGroupDto getContactGroupDto() {
+		return contactGroupDto;
+	}
+
+	public void setContactGroupDto(ContactGroupDto contactGroupDto) {
+		this.contactGroupDto = contactGroupDto;
 	}
 
 	public String getIdCard() {
@@ -163,11 +177,4 @@ public class ContactDto {
 		this.contactGroupDto = contactGroupDto;
 	}
 
-	public Long getOrganizationId() {
-		return organizationId;
-	}
-
-	public void setOrganizationId(Long organizationId) {
-		this.organizationId = organizationId;
-	}
 }

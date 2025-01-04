@@ -6,12 +6,14 @@ import java.util.Set;
 
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import app.g_agent.contact.commons.Gender;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -20,8 +22,12 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
+@EntityListeners(AuditingEntityListener.class)
+@Table(uniqueConstraints = { @UniqueConstraint(columnNames = { "id_number", "phone" }) })
 public class Contact {
 
 	@Id
@@ -46,13 +52,12 @@ public class Contact {
 	@OneToOne
 	private Address address;
 
-	private String company;
-
-	private String jobTitle;
+	@Column(name = "id_number")
+	private String idNumber;
 
 	private String idCard;
 
-	private Long organizationId;
+	private Long updatedBy;
 
 	@CreatedDate
 	@Column(updatable = false, name = "created_at", nullable = false)
@@ -123,22 +128,6 @@ public class Contact {
 		return this.address;
 	}
 
-	public void setCompany(String company) {
-		this.company = company;
-	}
-
-	public String getCompany() {
-		return this.company;
-	}
-
-	public void setJobTitle(String jobTitle) {
-		this.jobTitle = jobTitle;
-	}
-
-	public String getJobTitle() {
-		return this.jobTitle;
-	}
-
 	public String getIdCard() {
 		return idCard;
 	}
@@ -179,11 +168,20 @@ public class Contact {
 		this.contactGroup = contactGroup;
 	}
 
-	public Long getOrganizationId() {
-		return organizationId;
+	public Long getUpdatedBy() {
+		return updatedBy;
 	}
 
-	public void setOrganizationId(Long organizationId) {
-		this.organizationId = organizationId;
+	public void setUpdatedBy(Long updatedBy) {
+		this.updatedBy = updatedBy;
 	}
+
+	public String getIdNumber() {
+		return idNumber;
+	}
+
+	public void setIdNumber(String idNumber) {
+		this.idNumber = idNumber;
+	}
+
 }
