@@ -1,33 +1,46 @@
 package app.g_agent.contact.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import app.g_agent.contact.repository.ContactRepository;
+import app.g_agent.contact.commons.Message;
+import app.g_agent.contact.dto.ContactDto;
+import app.g_agent.contact.service.ContactService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/v1/contact-group")
+@RequestMapping("/api/v1/contact")
 @Validated
 public class ContactController {
+
+	private static final Logger logger = LoggerFactory.getLogger(ContactController.class);
+
 	@Autowired
-	private ContactRepository contactRepository;
+	ContactService contactService;
 
-	
+	@PostMapping("/create")
+	public ResponseEntity<?> createContact(HttpServletRequest request, @Valid @RequestBody ContactDto contactDto) {
+		Message message = new Message();
 
-	@PostMapping(path = "/add") // Map ONLY POST Requests
-	public @ResponseBody String addNewUser(@RequestParam String name, @RequestParam String email) {
+		try {
+			contactService.createContact(request, contactDto);
+		} catch (Exception ex) {
 
-		return "Saved";
+			message.setName("Error");
+			message.setMessage(ex.getMessage());
+			return ResponseEntity.status(403).body(message);
+
+		}
+		message.setName("Success");
+		message.setMessage("Contact created successfully");
+		return ResponseEntity.ok(message);
 	}
-
-//    @GetMapping(path = "/all")
-//    public @ResponseBody Iterable<Contact> getAllUsers() {
-//        // This returns a JSON or XML with the users
-//        return contactRepository.findAll();
-//    }
 }
