@@ -14,23 +14,23 @@ public class AddressDto {
 
 	private String address;
 
-	@NotBlank(message = "Locality is required")
-	@NotNull(message = "Locality is required")
+	@NotBlank(message = "locality is required")
+	@NotNull(message = "locality is required")
 	private String locality;
 
-	@NotBlank(message = "Town/City is required")
-	@NotNull(message = "Town/City is required")
+	@NotBlank(message = "town is required")
+	@NotNull(message = "town is required")
 	private String town;
 
-	@NotBlank(message = "Administrative area is required")
-	@NotNull(message = "Administrative area is required")
+	@NotBlank(message = "administrative_area is required")
+	@NotNull(message = "administrative_area is required")
 	@JsonProperty("administrative_area")
 	private String administrativeArea;
 
 	private String postalCode;
 
-	@NotBlank(message = "Country  is required")
-	@NotNull(message = "Country is required")
+	@NotBlank(message = "country_code  is required")
+	@NotNull(message = "country_code is required")
 	@JsonProperty("country_code")
 	private String countryCode;
 

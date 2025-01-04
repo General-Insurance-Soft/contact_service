@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import app.g_agent.contact.commons.Gender;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -38,8 +39,8 @@ public class ContactDto {
 	@Pattern(regexp = "^(?:\\\\+254|0)(7|1)[0-9]{8}$", message = "Invalid  phone number. Must start with +254 or 0, followed by 7 or 1, and 8 digits.")
 	private String phone;
 
-	@JsonProperty("adress")
-//	@NotNull(message = "Address is required")
+	@JsonProperty("address")
+	@Valid
 	private AddressDto addressDto;
 
 	@NotNull(message = "id_number is required")
@@ -103,14 +104,6 @@ public class ContactDto {
 
 	public String getPhone() {
 		return this.phone;
-	}
-
-	public void setAddress(AddressDto addressDto) {
-		this.addressDto = addressDto;
-	}
-
-	public AddressDto getAddress() {
-		return this.addressDto;
 	}
 
 	public AddressDto getAddressDto() {
