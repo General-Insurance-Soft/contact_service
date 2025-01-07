@@ -26,10 +26,8 @@ public class ContactGroupDto {
 
 	private Set<Long> contact;
 
-	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	private Long organizationId;
 
-	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	private Long updatedBy;
 
 	public Long getUpdatedBy() {

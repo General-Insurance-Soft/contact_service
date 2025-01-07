@@ -15,10 +15,8 @@ public class AddressMetadataDto {
 
 	private String value;
 
-	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	private LocalDateTime createdAt;
 
-	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	private LocalDateTime updatedAt;
 
 	public Long getId() {

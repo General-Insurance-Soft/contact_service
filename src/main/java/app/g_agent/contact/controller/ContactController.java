@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -82,5 +83,21 @@ public class ContactController {
 		message.setName("Success");
 		message.setMessage("Contact deleted successfully");
 		return ResponseEntity.ok(message);
+	}
+
+	@GetMapping("/get")
+	public ResponseEntity<?> getContact(HttpServletRequest request, @RequestParam Long id) {
+		Message message = new Message();
+
+		try {
+			return ResponseEntity.ok(contactService.getContact(request, id));
+		} catch (Exception ex) {
+
+			message.setName("Error");
+			message.setMessage(ex.getMessage());
+			return ResponseEntity.status(403).body(message);
+
+		}
+
 	}
 }

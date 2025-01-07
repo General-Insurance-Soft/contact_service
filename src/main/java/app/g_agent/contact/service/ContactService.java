@@ -10,6 +10,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.g_agent.contact.dto.AddressDto;
+import app.g_agent.contact.dto.AddressMetadataDto;
 import app.g_agent.contact.dto.ContactDto;
 import app.g_agent.contact.model.Address;
 import app.g_agent.contact.model.AddressMetadata;
@@ -114,7 +116,14 @@ public class ContactService {
 
 	@Transactional
 	public void updateContact(HttpServletRequest request, ContactDto contactDto, Long id) throws Exception {
-		Contact contact = contactRepository.getReferenceById(id);
+		Optional<Contact> contactOpt = contactRepository.getContactByIdAndOrganizationId(id,
+				Long.valueOf((int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id")));
+
+		if (contactOpt.isEmpty()) {
+			throw new Exception("The contact cannot be found");
+		}
+
+		Contact contact = contactOpt.get();
 
 		addressMetadataService.deleteAddressMetadata(contact.getAddress().getAddressMetadata());
 
@@ -161,6 +170,8 @@ public class ContactService {
 			if (contactDto.getAddressDto().getTown() != null) {
 				address.setTown(contactDto.getAddressDto().getTown());
 			}
+
+			address.setId(id);
 
 			addressService.updateAddress(address);
 			contact.setAddress(address);
@@ -224,8 +235,7 @@ public class ContactService {
 
 	@Transactional
 	public void deleteContact(HttpServletRequest request, Long id) throws Exception {
-		logger.debug("Value extracted from jwt for organization-id ===============> "
-				+ jwtService.getTokenValue(jwtService.getJWT(request), "organization-id"));
+		logger.info("Delete contact service  =======>");
 
 		Optional<Contact> contactOpt = contactRepository.getContactByIdAndOrganizationId(id,
 				Long.valueOf((int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id")));
@@ -233,7 +243,65 @@ public class ContactService {
 		if (contactOpt.isPresent()) {
 			addressMetadataService.deleteAddressMetadata(contactOpt.get().getAddress().getAddressMetadata());
 			contactRepository.delete(contactOpt.get());
+		} else {
+			throw new Exception("The contact cannot be found");
 		}
 
+	}
+
+	public ContactDto getContact(HttpServletRequest request, Long id) throws Exception {
+		logger.info("Get contact service =======>");
+
+		Optional<Contact> contactOpt = contactRepository.getContactByIdAndOrganizationId(id,
+				Long.valueOf((int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id")));
+
+		if (contactOpt.isPresent()) {
+
+			ContactDto contactDto = new ContactDto();
+			AddressDto addressDto = new AddressDto();
+			Set<AddressMetadataDto> addressMetadataDto = new HashSet<AddressMetadataDto>();
+
+			contactOpt.get().getAddress().getAddressMetadata().forEach(meta -> {
+				AddressMetadataDto addressMetaDto = new AddressMetadataDto();
+				addressMetaDto.setCreatedAt(meta.getCreatedAt());
+				addressMetaDto.setId(meta.getId());
+				addressMetaDto.setName(meta.getName());
+				addressMetaDto.setUpdatedAt(meta.getUpdatedAt());
+				addressMetaDto.setValue(meta.getValue());
+				addressMetaDto.setValueType(meta.getValueType());
+				addressMetadataDto.add(addressMetaDto);
+			});
+
+			addressDto.setAddress(contactOpt.get().getAddress().getAddress());
+			addressDto.setAddressMetadataDto(addressMetadataDto);
+			addressDto.setAdministrativeArea(contactOpt.get().getAddress().getAdministrativeArea());
+			addressDto.setCountryCode(contactOpt.get().getAddress().getCountryCode());
+			addressDto.setCreatedAt(contactOpt.get().getAddress().getCreatedAt());
+			addressDto.setId(contactOpt.get().getAddress().getId());
+			addressDto.setLocality(contactOpt.get().getAddress().getLocality());
+			addressDto.setPostalCode(contactOpt.get().getAddress().getPostalCode());
+			addressDto.setTown(contactOpt.get().getAddress().getTown());
+			addressDto.setUpdatedAt(contactOpt.get().getAddress().getUpdatedAt());
+
+			contactDto.setAddressDto(addressDto);
+			contactDto.setUpdatedAt(contactOpt.get().getUpdatedAt());
+			contactDto.setUpdatedBy(contactOpt.get().getUpdatedBy());
+			contactDto.setCreatedAt(contactOpt.get().getCreatedAt());
+			contactDto.setEmail(contactOpt.get().getEmail());
+			contactDto.setFirstName(contactOpt.get().getFirstName());
+			contactDto.setGender(contactOpt.get().getGender());
+			contactDto.setId(contactOpt.get().getId());
+			contactDto.setIdCard(contactOpt.get().getIdCard());
+			contactDto.setIdNumber(contactOpt.get().getIdNumber());
+			contactDto.setLastName(contactOpt.get().getLastName());
+			contactDto.setPhone(contactOpt.get().getPhone());
+			contactDto.setSecondName(contactOpt.get().getSecondName());
+
+			return contactDto;
+
+		} else {
+			throw new Exception("The contact does not exist");
+
+		}
 	}
 }
