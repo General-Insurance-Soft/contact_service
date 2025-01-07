@@ -12,4 +12,6 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
 	Optional<Contact> getContactById(Long id);
 
 	Optional<Contact> getContactByIdAndOrganizationId(Long id, Long organizationId);
+
+	Optional<List<Contact>> getContactByOrganizationId(Long organizationId);
 }

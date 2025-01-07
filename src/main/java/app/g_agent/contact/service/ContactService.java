@@ -1,6 +1,8 @@
 package app.g_agent.contact.service;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -301,6 +303,70 @@ public class ContactService {
 
 		} else {
 			throw new Exception("The contact does not exist");
+
+		}
+	}
+
+	public List<ContactDto> getContact(HttpServletRequest request) throws Exception {
+		logger.info("Get contact service =======>");
+
+		Optional<List<Contact>> contactOpt = contactRepository.getContactByOrganizationId(
+				Long.valueOf((int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id")));
+
+		if (contactOpt.isPresent()) {
+
+			List<ContactDto> contactDtoList = new ArrayList<ContactDto>();
+
+			contactOpt.get().forEach(cont -> {
+
+				ContactDto contactDto = new ContactDto();
+				AddressDto addressDto = new AddressDto();
+				Set<AddressMetadataDto> addressMetadataDto = new HashSet<AddressMetadataDto>();
+
+				cont.getAddress().getAddressMetadata().forEach(meta -> {
+					AddressMetadataDto addressMetaDto = new AddressMetadataDto();
+					addressMetaDto.setCreatedAt(meta.getCreatedAt());
+					addressMetaDto.setId(meta.getId());
+					addressMetaDto.setName(meta.getName());
+					addressMetaDto.setUpdatedAt(meta.getUpdatedAt());
+					addressMetaDto.setValue(meta.getValue());
+					addressMetaDto.setValueType(meta.getValueType());
+					addressMetadataDto.add(addressMetaDto);
+				});
+
+				addressDto.setAddress(cont.getAddress().getAddress());
+				addressDto.setAddressMetadataDto(addressMetadataDto);
+				addressDto.setAdministrativeArea(cont.getAddress().getAdministrativeArea());
+				addressDto.setCountryCode(cont.getAddress().getCountryCode());
+				addressDto.setCreatedAt(cont.getAddress().getCreatedAt());
+				addressDto.setId(cont.getAddress().getId());
+				addressDto.setLocality(cont.getAddress().getLocality());
+				addressDto.setPostalCode(cont.getAddress().getPostalCode());
+				addressDto.setTown(cont.getAddress().getTown());
+				addressDto.setUpdatedAt(cont.getAddress().getUpdatedAt());
+
+				contactDto.setAddressDto(addressDto);
+				contactDto.setUpdatedAt(cont.getUpdatedAt());
+				contactDto.setUpdatedBy(cont.getUpdatedBy());
+				contactDto.setCreatedAt(cont.getCreatedAt());
+				contactDto.setEmail(cont.getEmail());
+				contactDto.setFirstName(cont.getFirstName());
+				contactDto.setGender(cont.getGender());
+				contactDto.setId(cont.getId());
+				contactDto.setIdCard(cont.getIdCard());
+				contactDto.setIdNumber(cont.getIdNumber());
+				contactDto.setLastName(cont.getLastName());
+				contactDto.setPhone(cont.getPhone());
+				contactDto.setSecondName(cont.getSecondName());
+
+				contactDtoList.add(contactDto);
+
+			});
+
+			return contactDtoList;
+
+		} else {
+			throw new Exception("No contacts found for this orgnization");
 
 		}
 	}

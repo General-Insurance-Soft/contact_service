@@ -100,4 +100,20 @@ public class ContactController {
 		}
 
 	}
+
+	@GetMapping("/get-contacts")
+	public ResponseEntity<?> getContact(HttpServletRequest request) {
+		Message message = new Message();
+
+		try {
+			return ResponseEntity.ok(contactService.getContact(request));
+		} catch (Exception ex) {
+
+			message.setName("Error");
+			message.setMessage(ex.getMessage());
+			return ResponseEntity.status(403).body(message);
+
+		}
+
+	}
 }
