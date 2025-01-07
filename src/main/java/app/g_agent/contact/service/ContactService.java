@@ -110,45 +110,111 @@ public class ContactService {
 
 	}
 
-//	public void updateContact(HttpServletRequest request, ContactDto contactDto, Long id) throws Exception {
-//		Contact contact = this.getContactById(id);
-//		if (contactDto.getContact() != null) {
-//			if (!contactDto.getContact().isEmpty()) {
-//				Set<Contact> contacts = new HashSet<>(contactRepository.findAllById(contactDto.getContact()));
-//				contact.setContact(contacts);
-//			}
-//
-//		}
-//
-//		if (contactDto.getName() != null) {
-//			if (contactDto.getName().trim().replaceAll("\\s", "") != "") {
-//				contact.setName(contactDto.getName());
-//			}
-//
-//		}
-//		logger.info("Valuew extracted from jwt for user-id ===============> "
-//				+ jwtService.getTokenValue(jwtService.getJWT(request), "user-id"));
-//		int userId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "user-id");
-//		contact.setUpdatedBy(Long.valueOf(userId));
-//
-//		try {
-//			contactRepository.save(contact);
-//		} catch (DataIntegrityViolationException ex) {
-//			if (ex.getCause() instanceof org.hibernate.exception.ConstraintViolationException) {
-//				logger.info("Role error ==========> id: " + ex.getMessage());
-//				throw new Exception("This contact group already exists.");
-//			}
-//			throw ex; // Rethrow if not related to constraint violation
-//		}
-//
-//	}
-//
-//	public void deleteContact(Long id) throws Exception {
-//
-//		logger.info("Delete contact group id ===============> " + id);
-//
-//		contactRepository.deleteById(id);
-//
-//	}
+	@Transactional
+	public void updateContact(HttpServletRequest request, ContactDto contactDto, Long id) throws Exception {
+		Contact contact = contactRepository.getReferenceById(id);
 
+		addressMetadataService.deleteAddressMetadata(contact.getAddress().getAddressMetadata());
+
+		int userId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "user-id");
+
+		if (contactDto.getAddressDto() != null) {
+			Address address = contact.getAddress();
+
+			if (contactDto.getAddressDto().getAddressMetadataDto() != null) {
+				Set<AddressMetadata> addressMetadata = new HashSet<>();
+				contactDto.getAddressDto().getAddressMetadataDto().forEach(metadata -> {
+					AddressMetadata meta = new AddressMetadata();
+					meta.setName(metadata.getName());
+					meta.setValue(metadata.getValue());
+					meta.setValueType(metadata.getValueType());
+					addressMetadata.add(meta);
+					addressMetadataService.createAddressMetadata(meta);
+				});
+
+				address.setAddressMetadata(addressMetadata);
+			}
+
+			if (contactDto.getAddressDto().getAddress() != null) {
+				address.setAddress(contactDto.getAddressDto().getAddress());
+			}
+
+			if (contactDto.getAddressDto().getAdministrativeArea() != null) {
+				address.setAdministrativeArea(contactDto.getAddressDto().getAdministrativeArea());
+			}
+
+			if (contactDto.getAddressDto().getCountryCode() != null) {
+				address.setCountryCode(contactDto.getAddressDto().getCountryCode());
+			}
+
+			if (contactDto.getAddressDto().getLocality() != null) {
+				address.setLocality(contactDto.getAddressDto().getLocality());
+			}
+
+			if (contactDto.getAddressDto().getPostalCode() != null) {
+				address.setPostalCode(contactDto.getAddressDto().getPostalCode());
+			}
+
+			if (contactDto.getAddressDto().getTown() != null) {
+				address.setTown(contactDto.getAddressDto().getTown());
+			}
+
+			addressService.updateAddress(address);
+			contact.setAddress(address);
+		}
+
+		logger.debug("Value extracted from jwt for user-id ===============> "
+				+ jwtService.getTokenValue(jwtService.getJWT(request), "user-id"));
+
+		logger.debug("Value extracted from jwt for organization-id ===============> "
+				+ jwtService.getTokenValue(jwtService.getJWT(request), "organization-id"));
+
+		logger.info("Value of gender ===============> " + contactDto.getGender());
+
+		contact.setId(id);
+		contact.setUpdatedBy(Long.valueOf(userId));
+
+		if (contactDto.getPhone() != null) {
+			contact.setPhone(contactDto.getPhone());
+		}
+
+		if (contactDto.getEmail() != null) {
+			contact.setEmail(contactDto.getEmail());
+		}
+
+		if (contactDto.getFirstName() != null) {
+			contact.setFirstName(contactDto.getFirstName());
+		}
+
+		if (contactDto.getGender() != null) {
+			contact.setGender(contactDto.getGender());
+		}
+
+		if (contactDto.getIdCard() != null) {
+			contact.setIdCard(contactDto.getIdCard());
+		}
+
+		if (contactDto.getIdNumber() != null) {
+			contact.setIdNumber(contactDto.getIdNumber());
+		}
+
+		if (contactDto.getLastName() != null) {
+			contact.setLastName(contactDto.getLastName());
+		}
+
+		if (contactDto.getSecondName() != null) {
+			contact.setSecondName(contactDto.getSecondName());
+		}
+
+		try {
+			contactRepository.save(contact);
+		} catch (DataIntegrityViolationException ex) {
+			if (ex.getCause() instanceof org.hibernate.exception.ConstraintViolationException) {
+				logger.info("Role error ==========> id: " + ex.getMessage());
+				throw new Exception("This contact already exists.");
+			}
+			throw ex; // Rethrow if not related to constraint violation
+		}
+
+	}
 }

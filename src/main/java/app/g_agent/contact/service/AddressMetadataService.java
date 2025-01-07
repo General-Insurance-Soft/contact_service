@@ -1,9 +1,10 @@
 package app.g_agent.contact.service;
 
+import java.util.Set;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import app.g_agent.contact.dto.AddressMetadataDto;
 import app.g_agent.contact.model.AddressMetadata;
@@ -36,6 +37,12 @@ public class AddressMetadataService {
 	public void createAddressMetadata(AddressMetadata addressMetadata) {
 
 		addressMetadataRepository.save(addressMetadata);
+
+	}
+
+	public void deleteAddressMetadata(Set<AddressMetadata> addressMetadata) {
+
+		addressMetadataRepository.deleteAll(addressMetadata);
 
 	}
 
