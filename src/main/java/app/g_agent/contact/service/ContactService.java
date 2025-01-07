@@ -52,6 +52,7 @@ public class ContactService {
 		Contact contact = new Contact();
 
 		int userId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "user-id");
+		int orgId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id");
 
 		if (contactDto.getAddressDto() != null) {
 			Address address = new Address();
@@ -88,6 +89,7 @@ public class ContactService {
 
 		logger.info("Value of gender ===============> " + contactDto.getGender());
 
+		contact.setOrganizationId(Long.valueOf(orgId));
 		contact.setUpdatedBy(Long.valueOf(userId));
 		contact.setPhone(contactDto.getPhone());
 		contact.setEmail(contactDto.getEmail());
@@ -117,6 +119,7 @@ public class ContactService {
 		addressMetadataService.deleteAddressMetadata(contact.getAddress().getAddressMetadata());
 
 		int userId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "user-id");
+		int orgId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id");
 
 		if (contactDto.getAddressDto() != null) {
 			Address address = contact.getAddress();
@@ -173,6 +176,7 @@ public class ContactService {
 
 		contact.setId(id);
 		contact.setUpdatedBy(Long.valueOf(userId));
+		contact.setOrganizationId(Long.valueOf(orgId));
 
 		if (contactDto.getPhone() != null) {
 			contact.setPhone(contactDto.getPhone());
@@ -216,5 +220,16 @@ public class ContactService {
 			throw ex; // Rethrow if not related to constraint violation
 		}
 
+	}
+
+	@Transactional
+	public void deleteContact(HttpServletRequest request, Long id) throws Exception {
+		logger.debug("Value extracted from jwt for organization-id ===============> "
+				+ jwtService.getTokenValue(jwtService.getJWT(request), "organization-id"));
+
+		Optional<Contact> contactOpt = contactRepository.getContactByIdAndOrganizationId(id,
+				Long.valueOf((int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id")));
+
+		contactRepository.delete(contactOpt.get());
 	}
 }

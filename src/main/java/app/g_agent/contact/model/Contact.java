@@ -62,6 +62,8 @@ public class Contact {
 
 	private Long updatedBy;
 
+	private Long organizationId;
+
 	@CreatedDate
 	@Column(updatable = false, name = "created_at", nullable = false)
 	private LocalDateTime createdAt;
@@ -185,6 +187,14 @@ public class Contact {
 
 	public void setIdNumber(String idNumber) {
 		this.idNumber = idNumber;
+	}
+
+	public Long getOrganizationId() {
+		return organizationId;
+	}
+
+	public void setOrganizationId(Long organizationId) {
+		this.organizationId = organizationId;
 	}
 
 }

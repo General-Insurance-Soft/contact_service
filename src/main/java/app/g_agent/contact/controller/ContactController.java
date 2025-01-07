@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -14,7 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import app.g_agent.contact.commons.Message;
 import app.g_agent.contact.dto.ContactDto;
-import app.g_agent.contact.dto.ContactGroupDto;
 import app.g_agent.contact.service.ContactService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -63,6 +63,24 @@ public class ContactController {
 		}
 		message.setName("Success");
 		message.setMessage("Contact updated successfully");
+		return ResponseEntity.ok(message);
+	}
+
+	@DeleteMapping("/delete")
+	public ResponseEntity<?> deleteContact(HttpServletRequest request, @RequestParam Long id) {
+		Message message = new Message();
+
+		try {
+			contactService.deleteContact(request, id);
+		} catch (Exception ex) {
+
+			message.setName("Error");
+			message.setMessage(ex.getMessage());
+			return ResponseEntity.status(403).body(message);
+
+		}
+		message.setName("Success");
+		message.setMessage("Contact deleted successfully");
 		return ResponseEntity.ok(message);
 	}
 }
