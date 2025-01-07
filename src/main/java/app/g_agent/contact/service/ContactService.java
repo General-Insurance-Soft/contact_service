@@ -230,6 +230,10 @@ public class ContactService {
 		Optional<Contact> contactOpt = contactRepository.getContactByIdAndOrganizationId(id,
 				Long.valueOf((int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id")));
 
-		contactRepository.delete(contactOpt.get());
+		if (contactOpt.isPresent()) {
+			addressMetadataService.deleteAddressMetadata(contactOpt.get().getAddress().getAddressMetadata());
+			contactRepository.delete(contactOpt.get());
+		}
+
 	}
 }

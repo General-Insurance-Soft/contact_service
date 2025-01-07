@@ -46,45 +46,4 @@ public class AddressMetadataService {
 
 	}
 
-//	public void updateContact(HttpServletRequest request, ContactDto contactDto, Long id) throws Exception {
-//		Contact contact = this.getContactById(id);
-//		if (contactDto.getContact() != null) {
-//			if (!contactDto.getContact().isEmpty()) {
-//				Set<Contact> contacts = new HashSet<>(contactRepository.findAllById(contactDto.getContact()));
-//				contact.setContact(contacts);
-//			}
-//
-//		}
-//
-//		if (contactDto.getName() != null) {
-//			if (contactDto.getName().trim().replaceAll("\\s", "") != "") {
-//				contact.setName(contactDto.getName());
-//			}
-//
-//		}
-//		logger.info("Valuew extracted from jwt for user-id ===============> "
-//				+ jwtService.getTokenValue(jwtService.getJWT(request), "user-id"));
-//		int userId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "user-id");
-//		contact.setUpdatedBy(Long.valueOf(userId));
-//
-//		try {
-//			contactRepository.save(contact);
-//		} catch (DataIntegrityViolationException ex) {
-//			if (ex.getCause() instanceof org.hibernate.exception.ConstraintViolationException) {
-//				logger.info("Role error ==========> id: " + ex.getMessage());
-//				throw new Exception("This contact group already exists.");
-//			}
-//			throw ex; // Rethrow if not related to constraint violation
-//		}
-//
-//	}
-//
-//	public void deleteContact(Long id) throws Exception {
-//
-//		logger.info("Delete contact group id ===============> " + id);
-//
-//		contactRepository.deleteById(id);
-//
-//	}
-
 }
