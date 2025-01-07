@@ -10,6 +10,7 @@ public class AddressMetadataDto {
 
 	private String name;
 
+	@JsonProperty("value_type")
 	private String valueType;
 
 	private String value;
