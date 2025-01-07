@@ -57,6 +57,18 @@ public class ContactGroupService {
 
 	}
 
+	public List<ContactGroup> getContactGroupByOrganizationId(HttpServletRequest request) throws Exception {
+
+		Optional<List<ContactGroup>> contactGroup = contactGroupRepository.getContactGroupByOrganizationId(
+				Long.valueOf((int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id")));
+		if (contactGroup.isPresent()) {
+			return contactGroup.get();
+		} else {
+			throw new Exception("The Contact group does not exist");
+		}
+
+	}
+
 	public void createContactGroup(HttpServletRequest request, ContactGroupDto contactGroupDto) throws Exception {
 		ContactGroup contactGroup = new ContactGroup();
 		if (contactGroupDto.getContact() != null) {
@@ -89,10 +101,6 @@ public class ContactGroupService {
 			throw ex; // Rethrow if not related to constraint violation
 		}
 
-	}
-
-	private void handleEmptyContactGroupDto() throws Exception {
-		throw new Exception("This contact group request is empty.");
 	}
 
 	public void updateContactGroup(HttpServletRequest request, ContactGroupDto contactGroupDto, Long id)
