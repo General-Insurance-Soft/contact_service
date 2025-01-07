@@ -14,6 +14,8 @@ import app.g_agent.contact.commons.Gender;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -43,6 +45,7 @@ public class Contact {
 	@Column(name = "last_name")
 	private String lastName;
 
+	@Enumerated(EnumType.STRING)
 	private Gender gender;
 
 	private String email;
@@ -97,7 +100,7 @@ public class Contact {
 	}
 
 	public void setGender(Gender gender) {
-
+		this.gender = gender;
 	}
 
 	public Gender getGender() {

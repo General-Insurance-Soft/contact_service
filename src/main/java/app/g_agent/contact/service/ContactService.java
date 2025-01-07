@@ -80,11 +80,13 @@ public class ContactService {
 			contact.setAddress(address);
 		}
 
-		logger.info("Value extracted from jwt for user-id ===============> "
+		logger.debug("Value extracted from jwt for user-id ===============> "
 				+ jwtService.getTokenValue(jwtService.getJWT(request), "user-id"));
 
-		logger.info("Value extracted from jwt for organization-id ===============> "
+		logger.debug("Value extracted from jwt for organization-id ===============> "
 				+ jwtService.getTokenValue(jwtService.getJWT(request), "organization-id"));
+
+		logger.info("Value of gender ===============> " + contactDto.getGender());
 
 		contact.setUpdatedBy(Long.valueOf(userId));
 		contact.setPhone(contactDto.getPhone());
