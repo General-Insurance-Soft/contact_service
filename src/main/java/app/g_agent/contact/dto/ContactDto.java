@@ -1,6 +1,7 @@
 package app.g_agent.contact.dto;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -50,13 +51,14 @@ public class ContactDto {
 	@JsonProperty("id_card") // uri to id image blob/storage uri
 	private String idCard;
 
-	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	private LocalDateTime createdAt;
 
-	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	private LocalDateTime updatedAt;
 
-	private ContactGroupDto contactGroupDto;
+	@JsonProperty(value = "updated_by")
+	private Long updatedBy;
+
+	private Set<ContactGroupDto> contactGroupDto;
 
 	public String getFirstName() {
 		return firstName;
@@ -122,11 +124,11 @@ public class ContactDto {
 		this.idNumber = idNumber;
 	}
 
-	public ContactGroupDto getContactGroupDto() {
+	public Set<ContactGroupDto> getContactGroupDto() {
 		return contactGroupDto;
 	}
 
-	public void setContactGroupDto(ContactGroupDto contactGroupDto) {
+	public void setContactGroupDto(Set<ContactGroupDto> contactGroupDto) {
 		this.contactGroupDto = contactGroupDto;
 	}
 
@@ -162,12 +164,12 @@ public class ContactDto {
 		this.updatedAt = updatedAt;
 	}
 
-	public ContactGroupDto getContactGroup() {
-		return contactGroupDto;
+	public Long getUpdatedBy() {
+		return updatedBy;
 	}
 
-	public void setContactGroup(ContactGroupDto contactGroupDto) {
-		this.contactGroupDto = contactGroupDto;
+	public void setUpdatedBy(Long updatedBy) {
+		this.updatedBy = updatedBy;
 	}
 
 }
