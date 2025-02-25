@@ -19,7 +19,7 @@ import jakarta.persistence.OneToOne;
 public class MetadataOptionValue {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
 	private String value;
