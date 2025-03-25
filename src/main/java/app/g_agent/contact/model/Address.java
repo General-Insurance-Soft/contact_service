@@ -26,17 +26,17 @@ public class Address {
 	private Long id;
 
 	private String address; // eg street and building address
-	private String locality;
-	private String town;
+	private Long locality;
+	private Long town;
 
 	@Column(name = "administrative_area")
-	private String administrativeArea;
+	private Long administrativeArea;
 
 	@Column(name = "postal_code")
 	private String postalCode;
 
 	@Column(name = "country_code")
-	private String countryCode;
+	private Long countryCode;
 
 	@OneToMany()
 	private Set<AddressMetadata> addressMetadata = new HashSet<>();
@@ -65,27 +65,27 @@ public class Address {
 		this.address = address;
 	}
 
-	public String getLocality() {
+	public Long getLocality() {
 		return locality;
 	}
 
-	public void setLocality(String locality) {
+	public void setLocality(Long locality) {
 		this.locality = locality;
 	}
 
-	public String getTown() {
+	public Long getTown() {
 		return town;
 	}
 
-	public void setTown(String town) {
+	public void setTown(Long town) {
 		this.town = town;
 	}
 
-	public String getAdministrativeArea() {
+	public Long getAdministrativeArea() {
 		return administrativeArea;
 	}
 
-	public void setAdministrativeArea(String administrativeArea) {
+	public void setAdministrativeArea(Long administrativeArea) {
 		this.administrativeArea = administrativeArea;
 	}
 
@@ -97,11 +97,11 @@ public class Address {
 		this.postalCode = postalCode;
 	}
 
-	public String getCountryCode() {
+	public Long getCountryCode() {
 		return countryCode;
 	}
 
-	public void setCountryCode(String countryCode) {
+	public void setCountryCode(Long countryCode) {
 		this.countryCode = countryCode;
 	}
 
