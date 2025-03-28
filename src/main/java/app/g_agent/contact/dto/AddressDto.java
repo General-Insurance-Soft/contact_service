@@ -14,10 +14,8 @@ public class AddressDto {
 
 	private String address;
 
-	@NotNull(message = "locality is required")
 	private Long locality;
 
-	@NotNull(message = "town is required")
 	private Long town;
 
 	@NotNull(message = "administrative_area is required")
