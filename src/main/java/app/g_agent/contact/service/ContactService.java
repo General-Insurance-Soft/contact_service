@@ -19,6 +19,7 @@ import app.g_agent.contact.model.Address;
 import app.g_agent.contact.model.AddressMetadata;
 import app.g_agent.contact.model.Contact;
 import app.g_agent.contact.repository.ContactRepository;
+import app.g_agent.contact.system.exception.DuplicateContactException;
 import jakarta.servlet.http.HttpServletRequest;
 
 @Service
@@ -127,7 +128,7 @@ public class ContactService {
 		} catch (DataIntegrityViolationException ex) {
 			if (ex.getCause() instanceof org.hibernate.exception.ConstraintViolationException) {
 				logger.info("Role error ==========> id: " + ex.getMessage());
-				throw new Exception("This contact already exists.");
+				throw new DuplicateContactException("This contact already exists.");
 			}
 			throw ex; // Rethrow if not related to constraint violation
 		}
