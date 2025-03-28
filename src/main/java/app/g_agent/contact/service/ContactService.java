@@ -24,6 +24,18 @@ import jakarta.servlet.http.HttpServletRequest;
 @Service
 public class ContactService {
 
+	private class ContactSaveResponse {
+		private String contactId;
+
+		public String getUserId() {
+			return contactId;
+		}
+
+		public void setUserId(String contactId) {
+			this.contactId = contactId;
+		}
+	}
+
 	private static final Logger logger = LoggerFactory.getLogger(ContactService.class);
 
 	private ContactRepository contactRepository;
@@ -52,7 +64,8 @@ public class ContactService {
 	}
 
 	@Transactional
-	public void createContact(HttpServletRequest request, ContactDto contactDto) throws Exception {
+	public ContactSaveResponse createContact(HttpServletRequest request, ContactDto contactDto) throws Exception {
+		logger.info("Attempting to createcontact ===============> ");
 		Contact contact = new Contact();
 
 		int userId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "user-id");
@@ -106,6 +119,11 @@ public class ContactService {
 
 		try {
 			contactRepository.save(contact);
+			return new ContactSaveResponse() {
+				{
+					setUserId(contact.getId().toString());
+				}
+			};
 		} catch (DataIntegrityViolationException ex) {
 			if (ex.getCause() instanceof org.hibernate.exception.ConstraintViolationException) {
 				logger.info("Role error ==========> id: " + ex.getMessage());

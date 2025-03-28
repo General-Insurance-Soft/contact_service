@@ -35,9 +35,10 @@ public class ContactController {
 		Message message = new Message();
 
 		try {
+			logger.info("Calling createcontact service===============> ");
 			contactService.createContact(request, contactDto);
 		} catch (Exception ex) {
-
+			logger.error(ex.getMessage());
 			message.setName("Error");
 			message.setMessage(ex.getMessage());
 			return ResponseEntity.status(403).body(message);
@@ -56,7 +57,7 @@ public class ContactController {
 		try {
 			contactService.updateContact(request, contactDto, id);
 		} catch (Exception ex) {
-
+			logger.error(ex.getMessage());
 			message.setName("Error");
 			message.setMessage(ex.getMessage());
 			return ResponseEntity.status(403).body(message);
@@ -74,7 +75,7 @@ public class ContactController {
 		try {
 			contactService.deleteContact(request, id);
 		} catch (Exception ex) {
-
+			logger.error(ex.getMessage());
 			message.setName("Error");
 			message.setMessage(ex.getMessage());
 			return ResponseEntity.status(403).body(message);
@@ -92,7 +93,7 @@ public class ContactController {
 		try {
 			return ResponseEntity.ok(contactService.getContact(request, id));
 		} catch (Exception ex) {
-
+			logger.error(ex.getMessage());
 			message.setName("Error");
 			message.setMessage(ex.getMessage());
 			return ResponseEntity.status(403).body(message);
@@ -108,7 +109,7 @@ public class ContactController {
 		try {
 			return ResponseEntity.ok(contactService.getContact(request));
 		} catch (Exception ex) {
-
+			logger.error(ex.getMessage());
 			message.setName("Error");
 			message.setMessage(ex.getMessage());
 			return ResponseEntity.status(403).body(message);

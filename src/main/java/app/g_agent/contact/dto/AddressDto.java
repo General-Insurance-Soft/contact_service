@@ -14,25 +14,21 @@ public class AddressDto {
 
 	private String address;
 
-	@NotBlank(message = "locality is required")
 	@NotNull(message = "locality is required")
-	private String locality;
+	private Long locality;
 
-	@NotBlank(message = "town is required")
 	@NotNull(message = "town is required")
-	private String town;
+	private Long town;
 
-	@NotBlank(message = "administrative_area is required")
 	@NotNull(message = "administrative_area is required")
 	@JsonProperty("administrative_area")
-	private String administrativeArea;
+	private Long administrativeArea;
 
 	private String postalCode;
 
-	@NotBlank(message = "country_code  is required")
 	@NotNull(message = "country_code is required")
 	@JsonProperty("country_code")
-	private String countryCode;
+	private Long countryCode;
 
 	@JsonProperty("adress_metadata")
 	private Set<AddressMetadataDto> addressMetadataDto;
@@ -57,27 +53,27 @@ public class AddressDto {
 		this.address = address;
 	}
 
-	public String getLocality() {
+	public Long getLocality() {
 		return locality;
 	}
 
-	public void setLocality(String locality) {
+	public void setLocality(Long locality) {
 		this.locality = locality;
 	}
 
-	public String getTown() {
+	public Long getTown() {
 		return town;
 	}
 
-	public void setTown(String town) {
+	public void setTown(Long town) {
 		this.town = town;
 	}
 
-	public String getAdministrativeArea() {
+	public Long getAdministrativeArea() {
 		return administrativeArea;
 	}
 
-	public void setAdministrativeArea(String administrativeArea) {
+	public void setAdministrativeArea(Long administrativeArea) {
 		this.administrativeArea = administrativeArea;
 	}
 
@@ -89,11 +85,11 @@ public class AddressDto {
 		this.postalCode = postalCode;
 	}
 
-	public String getCountryCode() {
+	public Long getCountryCode() {
 		return countryCode;
 	}
 
-	public void setCountryCode(String countryCode) {
+	public void setCountryCode(Long countryCode) {
 		this.countryCode = countryCode;
 	}
 
