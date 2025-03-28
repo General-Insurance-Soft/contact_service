@@ -21,21 +21,9 @@ import app.g_agent.contact.model.Contact;
 import app.g_agent.contact.repository.ContactRepository;
 import app.g_agent.contact.system.exception.DuplicateContactException;
 import jakarta.servlet.http.HttpServletRequest;
-
+import app.g_agent.contact.dto.ContactSaveResponse;
 @Service
 public class ContactService {
-
-	private class ContactSaveResponse {
-		private String contactId;
-
-		public String getUserId() {
-			return contactId;
-		}
-
-		public void setUserId(String contactId) {
-			this.contactId = contactId;
-		}
-	}
 
 	private static final Logger logger = LoggerFactory.getLogger(ContactService.class);
 
@@ -120,6 +108,7 @@ public class ContactService {
 
 		try {
 			contactRepository.save(contact);
+			logger.debug("Contact after saving: {}", contact.getFirstName() + " " + contact.getLastName()+ " " + contact.getId());
 			return new ContactSaveResponse() {
 				{
 					setUserId(contact.getId().toString());

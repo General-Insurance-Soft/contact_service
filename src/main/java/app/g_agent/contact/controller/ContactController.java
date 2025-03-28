@@ -3,6 +3,7 @@ package app.g_agent.contact.controller;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -19,6 +20,8 @@ import app.g_agent.contact.dto.ContactDto;
 import app.g_agent.contact.service.ContactService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+//import ContactSaveResponse from app.g_agent.contact.dto.ContactSaveResponse;
+import app.g_agent.contact.dto.ContactSaveResponse;
 
 @RestController
 @RequestMapping("/api/v1/contact")
@@ -36,7 +39,9 @@ public class ContactController {
 
 		try {
 			logger.info("Calling createcontact service===============> ");
-			contactService.createContact(request, contactDto);
+			return new ResponseEntity<ContactSaveResponse>(contactService.createContact(request, contactDto),
+					HttpStatus.CREATED);
+
 		} catch (Exception ex) {
 			logger.error(ex.getMessage());
 			message.setName("Error");
@@ -44,9 +49,7 @@ public class ContactController {
 			return ResponseEntity.status(403).body(message);
 
 		}
-		message.setName("Success");
-		message.setMessage("Contact created successfully");
-		return ResponseEntity.ok(message);
+
 	}
 
 	@PutMapping("/update")
