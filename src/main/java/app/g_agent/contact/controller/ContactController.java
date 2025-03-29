@@ -1,5 +1,7 @@
 package app.g_agent.contact.controller;
 
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -119,5 +121,18 @@ public class ContactController {
 
 		}
 
+	}
+
+	@PostMapping("/get-contacts-by-ids")
+	public ResponseEntity<?> getContactsByIds(HttpServletRequest request, @RequestBody List<Long> contactIds) {
+		try {
+			List<ContactDto> contacts = contactService.getContactsByIds(request, contactIds);
+			return ResponseEntity.ok(contacts);
+		} catch (Exception ex) {
+			Message message = new Message();
+			message.setName("Error");
+			message.setMessage(ex.getMessage());
+			return ResponseEntity.status(403).body(message);
+		}
 	}
 }
