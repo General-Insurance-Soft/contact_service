@@ -1,5 +1,6 @@
 package app.g_agent.contact.controller;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -126,12 +127,17 @@ public class ContactController {
 
 	}
 
-	@PostMapping("/get-contacts-by-ids")
+	@GetMapping("/get-contacts-by-ids")
 	public ResponseEntity<?> getContactsByIds(HttpServletRequest request,
 			@RequestHeader MultiValueMap<String, String> headers,
-			@RequestBody List<Long> contactIds) {
+			@RequestParam String contactIds) {
 		try {
-			List<Map<String, Object>> contacts = contactService.getContactsByIds(request, headers, contactIds);
+			logger.info("Fetching all contactIds  of size {} ========> " + contactIds);
+			List<Long> ids = Arrays.stream(contactIds.split(","))
+					.map(String::trim)
+					.map(Long::parseLong)
+					.toList();
+			List<Map<String, Object>> contacts = contactService.getContactsByIds(request, headers, ids);
 			return ResponseEntity.ok(contacts);
 		} catch (Exception ex) {
 			Message message = new Message();
