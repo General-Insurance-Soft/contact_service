@@ -1,21 +1,29 @@
 package app.g_agent.contact.service;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.MultiValueMap;
 
 import app.g_agent.contact.dto.AddressDto;
 import app.g_agent.contact.dto.AddressMetadataDto;
+import app.g_agent.contact.dto.AdministrativeAreaDto;
 import app.g_agent.contact.dto.ContactDto;
 import app.g_agent.contact.model.Address;
 import app.g_agent.contact.model.AddressMetadata;
@@ -24,6 +32,11 @@ import app.g_agent.contact.repository.ContactRepository;
 import app.g_agent.contact.system.exception.DuplicateContactException;
 import jakarta.servlet.http.HttpServletRequest;
 import app.g_agent.contact.dto.ContactSaveResponse;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+
 @Service
 public class ContactService {
 
@@ -33,14 +46,20 @@ public class ContactService {
 	private JwtService jwtService;
 	private AddressMetadataService addressMetadataService;
 	private AddressService addressService;
+	// private RestTemplate restTemplate;
+	@Autowired
+	private AdministrativeAreaClient administrativeAreaClient;
 
 	public ContactService(ContactRepository contactRepository, JwtService jwtService,
-			AddressMetadataService addressMetadataService, AddressService addressService) {
+			AddressMetadataService addressMetadataService, AddressService addressService
+	// , RestTemplate restTemplate
+	) {
 		this.contactRepository = contactRepository;
 		this.contactRepository = contactRepository;
 		this.jwtService = jwtService;
 		this.addressMetadataService = addressMetadataService;
 		this.addressService = addressService;
+		// this.restTemplate = restTemplate;
 	}
 
 	public Contact getContactById(Long id) throws Exception {
@@ -110,7 +129,8 @@ public class ContactService {
 
 		try {
 			contactRepository.save(contact);
-			logger.debug("Contact after saving: {}", contact.getFirstName() + " " + contact.getLastName()+ " " + contact.getId());
+			logger.debug("Contact after saving: {}",
+					contact.getFirstName() + " " + contact.getLastName() + " " + contact.getId());
 			return new ContactSaveResponse() {
 				{
 					setUserId(contact.getId().toString());
@@ -381,27 +401,29 @@ public class ContactService {
 		}
 	}
 
-	public List<ContactDto> getContactsByIds(HttpServletRequest request, List<Long> contactIds) throws Exception {
+	public List<Map<String, Object>> getContactsByIds(HttpServletRequest request, MultiValueMap<String, String> headers,
+			List<Long> contactIds) throws Exception {
 		logger.info("Get contact service by IDs =======>");
-	
-		Long organizationId = Long.valueOf((int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id"));
-	
+
+		Long organizationId = Long
+				.valueOf((int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id"));
+
 		List<Contact> contacts = contactRepository.findByIdsAndOrganizationId(contactIds, organizationId);
-	
+
 		if (contacts.isEmpty()) {
-			List<ContactDto> emptyList = new ArrayList<>();
-			return emptyList;
+			List<Map<String, Object>> emptyMap = new ArrayList<>();
+			return emptyMap;
 		}
 
-		Map<String, String> adressMapper = new HashMap<>();
-	
+		Set<Long> adminAreasIds = new HashSet<>();
+
 		List<ContactDto> contactDtoList = new ArrayList<>();
-	
+
 		for (Contact cont : contacts) {
 			ContactDto contactDto = new ContactDto();
 			AddressDto addressDto = new AddressDto();
 			Set<AddressMetadataDto> addressMetadataDto = new HashSet<>();
-	
+
 			cont.getAddress().getAddressMetadata().forEach(meta -> {
 				AddressMetadataDto addressMetaDto = new AddressMetadataDto();
 				addressMetaDto.setCreatedAt(meta.getCreatedAt());
@@ -412,18 +434,31 @@ public class ContactService {
 				addressMetaDto.setValueType(meta.getValueType());
 				addressMetadataDto.add(addressMetaDto);
 			});
-	
-			addressDto.setAddress(cont.getAddress().getAddress());
-			addressDto.setAddressMetadataDto(addressMetadataDto);
+
 			addressDto.setAdministrativeArea(cont.getAddress().getAdministrativeArea());
 			addressDto.setCountryCode(cont.getAddress().getCountryCode());
+			addressDto.setLocality(cont.getAddress().getLocality());
+			addressDto.setTown(cont.getAddress().getTown());
+
+			if (cont.getAddress().getTown() != null) {
+				adminAreasIds.add(cont.getAddress().getTown());
+			}
+			if (cont.getAddress().getLocality() != null) {
+				adminAreasIds.add(cont.getAddress().getLocality());
+			}
+			if (cont.getAddress().getCountryCode() != null) {
+				adminAreasIds.add(cont.getAddress().getCountryCode());
+			}
+			if (cont.getAddress().getAdministrativeArea() != null) {
+				adminAreasIds.add(cont.getAddress().getAdministrativeArea());
+			}
+
+			addressDto.setAddress(cont.getAddress().getAddress());
+			addressDto.setAddressMetadataDto(addressMetadataDto);
 			addressDto.setCreatedAt(cont.getAddress().getCreatedAt());
 			addressDto.setId(cont.getAddress().getId());
-			addressDto.setLocality(cont.getAddress().getLocality());
 			addressDto.setPostalCode(cont.getAddress().getPostalCode());
-			addressDto.setTown(cont.getAddress().getTown());
 			addressDto.setUpdatedAt(cont.getAddress().getUpdatedAt());
-	
 			contactDto.setAddressDto(addressDto);
 			contactDto.setUpdatedAt(cont.getUpdatedAt());
 			contactDto.setUpdatedBy(cont.getUpdatedBy());
@@ -437,12 +472,66 @@ public class ContactService {
 			contactDto.setLastName(cont.getLastName());
 			contactDto.setPhone(cont.getPhone());
 			contactDto.setSecondName(cont.getSecondName());
-	
+
 			contactDtoList.add(contactDto);
 		}
-	
-		return contactDtoList;
+
+		List<AdministrativeAreaDto> adminAreasData = getAdministrativeAreasData(adminAreasIds, headers);
+
+		List<Map<String, Object>> response = new ArrayList<>();
+
+		Map<String, Object> finalData = new HashMap<>();
+		finalData.put("contacts", contactDtoList);
+		List<Map<String, Object>> localityMap = new ArrayList<Map<String, Object>>();
+		adminAreasData.forEach(adminArea -> {
+			Map<String, Object> adminAreaMap = new HashMap<>();
+			adminAreaMap.put("id", adminArea.getId());
+			adminAreaMap.put("name", adminArea.getName());
+			adminAreaMap.put("level", adminArea.getLevel());
+			adminAreaMap.put("countryCode", adminArea.getCountryCode());
+			localityMap.add(adminAreaMap);
+			// adminAreasData.add(adminAreaMap);
+		});
+
+		finalData.put("locality_mapper", localityMap);
+		response.add(finalData);
+
+		return response;
 	}
-	
+
+	private List<AdministrativeAreaDto> getAdministrativeAreasData(Set<Long> adminAreasIds,
+			MultiValueMap<String, String> headers) {
+		logger.info("Number of admin area IDs============>: {}", adminAreasIds.size());
+
+		headers.add("Content-Type", "application/json");
+
+		Map<String, String> flattenedHeaders = new HashMap<>();
+		headers.forEach((key, values) -> {
+			flattenedHeaders.put(key, String.join(",", values));
+		});
+
+		try {
+
+			String ids = adminAreasIds.stream()
+					.map(String::valueOf)
+					.collect(Collectors.joining(","));
+			logger.info("Request body as a string ============>: {}", ids);
+
+			List<AdministrativeAreaDto> administrativeAreas = administrativeAreaClient.getAdministrativeAreasByIds(ids,
+					flattenedHeaders);
+
+			logger.info(
+					"Data gotten ====> {}" + administrativeAreas.toString() + " size {} " + administrativeAreas.size());
+
+			return administrativeAreas;
+
+		} catch (Exception e) {
+			logger.error("Error occurred while fetching administrative areas: {}",
+					e.getMessage());
+			List<AdministrativeAreaDto> administrativeAreas = new ArrayList<>();
+			return administrativeAreas;
+		}
+
+	}
 
 }

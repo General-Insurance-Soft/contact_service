@@ -1,18 +1,21 @@
 package app.g_agent.contact.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.MultiValueMap;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -124,9 +127,11 @@ public class ContactController {
 	}
 
 	@PostMapping("/get-contacts-by-ids")
-	public ResponseEntity<?> getContactsByIds(HttpServletRequest request, @RequestBody List<Long> contactIds) {
+	public ResponseEntity<?> getContactsByIds(HttpServletRequest request,
+			@RequestHeader MultiValueMap<String, String> headers,
+			@RequestBody List<Long> contactIds) {
 		try {
-			List<ContactDto> contacts = contactService.getContactsByIds(request, contactIds);
+			List<Map<String, Object>> contacts = contactService.getContactsByIds(request, headers, contactIds);
 			return ResponseEntity.ok(contacts);
 		} catch (Exception ex) {
 			Message message = new Message();
