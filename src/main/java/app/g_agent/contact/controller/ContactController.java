@@ -137,7 +137,7 @@ public class ContactController {
 					.map(String::trim)
 					.map(Long::parseLong)
 					.toList();
-			List<Map<String, Object>> contacts = contactService.getContactsByIds(request, headers, ids);
+			Map<String, Object> contacts = contactService.getContactsByIds(request, headers, ids);
 			return ResponseEntity.ok(contacts);
 		} catch (Exception ex) {
 			Message message = new Message();

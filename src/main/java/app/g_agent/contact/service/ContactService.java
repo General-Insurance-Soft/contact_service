@@ -401,7 +401,7 @@ public class ContactService {
 		}
 	}
 
-	public List<Map<String, Object>> getContactsByIds(HttpServletRequest request, MultiValueMap<String, String> headers,
+	public Map<String, Object> getContactsByIds(HttpServletRequest request, MultiValueMap<String, String> headers,
 			List<Long> contactIds) throws Exception {
 		logger.info("Get contact service by IDs =======>");
 
@@ -411,7 +411,7 @@ public class ContactService {
 		List<Contact> contacts = contactRepository.findByIdsAndOrganizationId(contactIds, organizationId);
 
 		if (contacts.isEmpty()) {
-			List<Map<String, Object>> emptyMap = new ArrayList<>();
+			Map<String, Object> emptyMap = new HashMap<>();
 			return emptyMap;
 		}
 
@@ -478,8 +478,6 @@ public class ContactService {
 
 		List<AdministrativeAreaDto> adminAreasData = getAdministrativeAreasData(adminAreasIds, headers);
 
-		List<Map<String, Object>> response = new ArrayList<>();
-
 		Map<String, Object> finalData = new HashMap<>();
 		finalData.put("contacts", contactDtoList);
 		List<Map<String, Object>> localityMap = new ArrayList<Map<String, Object>>();
@@ -494,9 +492,8 @@ public class ContactService {
 		});
 
 		finalData.put("locality_mapper", localityMap);
-		response.add(finalData);
 
-		return response;
+		return finalData;
 	}
 
 	private List<AdministrativeAreaDto> getAdministrativeAreasData(Set<Long> adminAreasIds,
