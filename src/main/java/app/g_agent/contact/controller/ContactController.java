@@ -137,6 +137,9 @@ public class ContactController {
 					.map(String::trim)
 					.map(Long::parseLong)
 					.toList();
+			if (ids.size() > 100) {
+				throw new Exception("You can only fetch 100 list at a time");
+			}
 			Map<String, Object> contacts = contactService.getContactsByIds(request, headers, ids);
 			return ResponseEntity.ok(contacts);
 		} catch (Exception ex) {
