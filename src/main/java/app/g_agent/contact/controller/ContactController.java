@@ -59,7 +59,7 @@ public class ContactController {
 	}
 
 	@PutMapping("/update")
-	public ResponseEntity<?> updateContact(HttpServletRequest request, @RequestBody ContactDto contactDto,
+	public ResponseEntity<?> updateContact(HttpServletRequest request, @Valid @RequestBody ContactDto contactDto,
 			@RequestParam Long id) {
 		Message message = new Message();
 
