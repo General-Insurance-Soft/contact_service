@@ -62,6 +62,7 @@ public class Contact {
 
 	private Long updatedBy;
 
+	@Column(name = "organization_id")
 	private Long organizationId;
 
 	@CreatedDate

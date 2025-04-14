@@ -22,7 +22,7 @@ import jakarta.persistence.OneToMany;
 public class Address {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
 	private String address; // eg street and building address
