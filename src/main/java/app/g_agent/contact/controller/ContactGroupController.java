@@ -42,12 +42,10 @@ public class ContactGroupController {
 			contactGroupService.createContactGroup(request, contactGroupDto);
 		} catch (Exception ex) {
 
-			message.setName("Error");
 			message.setMessage(ex.getMessage());
 			return ResponseEntity.status(403).body(message);
 
 		}
-		message.setName("Success");
 		message.setMessage("Contact Group created successfully");
 		return ResponseEntity.ok(message);
 	}
@@ -62,12 +60,10 @@ public class ContactGroupController {
 			contactGroupService.updateContactGroup(request, contactGroupDto, id);
 		} catch (Exception ex) {
 
-			message.setName("Error");
 			message.setMessage(ex.getMessage());
 			return ResponseEntity.status(403).body(message);
 
 		}
-		message.setName("Success");
 		message.setMessage("Contact Group updated successfully");
 		return ResponseEntity.ok(message);
 	}
@@ -81,12 +77,10 @@ public class ContactGroupController {
 			contactGroupService.deleteContactGroup(id);
 		} catch (Exception ex) {
 
-			message.setName("Error");
 			message.setMessage(ex.getMessage());
 			return ResponseEntity.status(403).body(message);
 
 		}
-		message.setName("Success");
 		message.setMessage("Contact Group deleted successfully");
 		return ResponseEntity.ok(message);
 	}
@@ -98,7 +92,6 @@ public class ContactGroupController {
 			return ResponseEntity.ok(contactGroupService.getContactGroupById(id));
 		} catch (Exception ex) {
 			Message message = new Message();
-			message.setName("Error");
 			message.setMessage(ex.getMessage());
 			return ResponseEntity.status(403).body(message);
 
@@ -113,7 +106,6 @@ public class ContactGroupController {
 			return ResponseEntity.ok(contactGroupService.getContactGroupByOrganizationId(id));
 		} catch (Exception ex) {
 			Message message = new Message();
-			message.setName("Error");
 			message.setMessage(ex.getMessage());
 			return ResponseEntity.status(403).body(message);
 
@@ -128,7 +120,6 @@ public class ContactGroupController {
 			return ResponseEntity.ok(contactGroupService.getContactGroupByOrganizationId(request));
 		} catch (Exception ex) {
 			Message message = new Message();
-			message.setName("Error");
 			message.setMessage(ex.getMessage());
 			return ResponseEntity.status(403).body(message);
 

@@ -15,6 +15,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -32,6 +36,8 @@ import app.g_agent.contact.repository.ContactRepository;
 import app.g_agent.contact.system.exception.DuplicateContactException;
 import jakarta.servlet.http.HttpServletRequest;
 import app.g_agent.contact.dto.ContactSaveResponse;
+import app.g_agent.contact.dto.UserDto;
+
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -49,6 +55,9 @@ public class ContactService {
 	// private RestTemplate restTemplate;
 	@Autowired
 	private AdministrativeAreaClient administrativeAreaClient;
+
+	@Autowired
+	private UsersDataClient usersDataClient;
 
 	public ContactService(ContactRepository contactRepository, JwtService jwtService,
 			AddressMetadataService addressMetadataService, AddressService addressService
@@ -337,68 +346,83 @@ public class ContactService {
 		}
 	}
 
-	public List<ContactDto> getContact(HttpServletRequest request) throws Exception {
-		logger.info("Get contact service =======>");
+	public Map<String, Object> getContact(HttpServletRequest request, MultiValueMap<String, String> headers, int page,
+			int size) throws Exception {
+		
+		Long orgId = Long.valueOf((int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id"));
+		logger.info("Get contact(s) service orgid =======> "+ orgId);
+		Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+		Page<Contact> contactPage = contactRepository.getByOrganizationId(pageable, orgId);
 
-		Optional<List<Contact>> contactOpt = contactRepository.getContactByOrganizationId(
-				Long.valueOf((int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id")));
+		Set<Long> updatedByUsers = new HashSet<Long>();
+		Set<Long> adminAreasIds = new HashSet<>();
 
-		if (contactOpt.isPresent()) {
+		Page<ContactDto> contacts = contactPage.map(cont -> {
+			ContactDto contactDto = new ContactDto();
+			AddressDto addressDto = new AddressDto();
+			
+			Set<AddressMetadataDto> addressMetadataDto = new HashSet<AddressMetadataDto>();
 
-			List<ContactDto> contactDtoList = new ArrayList<ContactDto>();
-
-			contactOpt.get().forEach(cont -> {
-
-				ContactDto contactDto = new ContactDto();
-				AddressDto addressDto = new AddressDto();
-				Set<AddressMetadataDto> addressMetadataDto = new HashSet<AddressMetadataDto>();
-
-				cont.getAddress().getAddressMetadata().forEach(meta -> {
-					AddressMetadataDto addressMetaDto = new AddressMetadataDto();
-					addressMetaDto.setCreatedAt(meta.getCreatedAt());
-					addressMetaDto.setId(meta.getId());
-					addressMetaDto.setName(meta.getName());
-					addressMetaDto.setUpdatedAt(meta.getUpdatedAt());
-					addressMetaDto.setValue(meta.getValue());
-					addressMetaDto.setValueType(meta.getValueType());
-					addressMetadataDto.add(addressMetaDto);
-				});
-
-				addressDto.setAddress(cont.getAddress().getAddress());
-				addressDto.setAddressMetadataDto(addressMetadataDto);
-				addressDto.setAdministrativeArea(cont.getAddress().getAdministrativeArea());
-				addressDto.setCountryCode(cont.getAddress().getCountryCode());
-				addressDto.setCreatedAt(cont.getAddress().getCreatedAt());
-				addressDto.setId(cont.getAddress().getId());
-				addressDto.setLocality(cont.getAddress().getLocality());
-				addressDto.setPostalCode(cont.getAddress().getPostalCode());
-				addressDto.setTown(cont.getAddress().getTown());
-				addressDto.setUpdatedAt(cont.getAddress().getUpdatedAt());
-
-				contactDto.setAddressDto(addressDto);
-				contactDto.setUpdatedAt(cont.getUpdatedAt());
-				contactDto.setUpdatedBy(cont.getUpdatedBy());
-				contactDto.setCreatedAt(cont.getCreatedAt());
-				contactDto.setEmail(cont.getEmail());
-				contactDto.setFirstName(cont.getFirstName());
-				contactDto.setGender(cont.getGender());
-				contactDto.setId(cont.getId());
-				contactDto.setIdCard(cont.getIdCard());
-				contactDto.setIdNumber(cont.getIdNumber());
-				contactDto.setLastName(cont.getLastName());
-				contactDto.setPhone(cont.getPhone());
-				contactDto.setSecondName(cont.getSecondName());
-
-				contactDtoList.add(contactDto);
-
+			cont.getAddress().getAddressMetadata().forEach(meta -> {
+				logger.debug("Loop found contacts =======> "+ meta.getId());
+				AddressMetadataDto addressMetaDto = new AddressMetadataDto();
+				addressMetaDto.setCreatedAt(meta.getCreatedAt());
+				addressMetaDto.setId(meta.getId());
+				addressMetaDto.setName(meta.getName());
+				addressMetaDto.setUpdatedAt(meta.getUpdatedAt());
+				addressMetaDto.setValue(meta.getValue());
+				addressMetaDto.setValueType(meta.getValueType());
+				addressMetadataDto.add(addressMetaDto);
 			});
 
-			return contactDtoList;
+			addressDto.setAddress(cont.getAddress().getAddress());
+			addressDto.setAddressMetadataDto(addressMetadataDto);
+			addressDto.setAdministrativeArea(cont.getAddress().getAdministrativeArea());
+			addressDto.setCountryCode(cont.getAddress().getCountryCode());
+			addressDto.setCreatedAt(cont.getAddress().getCreatedAt());
+			addressDto.setId(cont.getAddress().getId());
+			addressDto.setLocality(cont.getAddress().getLocality());
+			addressDto.setPostalCode(cont.getAddress().getPostalCode());
+			addressDto.setTown(cont.getAddress().getTown());
+			addressDto.setUpdatedAt(cont.getAddress().getUpdatedAt());
 
-		} else {
-			throw new Exception("No contacts found for this orgnization");
+			extractAreasIds(cont, adminAreasIds);
 
-		}
+			contactDto.setAddressDto(addressDto);
+			contactDto.setUpdatedAt(cont.getUpdatedAt());
+			contactDto.setUpdatedBy(cont.getUpdatedBy());
+
+			updatedByUsers.add(cont.getUpdatedBy());
+
+			contactDto.setCreatedAt(cont.getCreatedAt());
+			contactDto.setEmail(cont.getEmail());
+			contactDto.setFirstName(cont.getFirstName());
+			contactDto.setGender(cont.getGender());
+			contactDto.setId(cont.getId());
+			contactDto.setIdCard(cont.getIdCard());
+			contactDto.setIdNumber(cont.getIdNumber());
+			contactDto.setLastName(cont.getLastName());
+			contactDto.setPhone(cont.getPhone());
+			contactDto.setSecondName(cont.getSecondName());
+
+			return contactDto;
+		});
+
+		List<UserDto> updatedByUsersData = getUpdatedByData(updatedByUsers, headers);
+		List<AdministrativeAreaDto> adminAreasData = getAdministrativeAreasData(adminAreasIds, headers);
+
+		Map<String, Object> response = new HashMap<>();
+		response.put("totalElements", contacts.getTotalElements());
+		response.put("totalPages", contacts.getTotalPages());
+		response.put("currentPage", contacts.getNumber());
+
+		response.put("updatedBy", updatedByUsersData);
+		response.put("administrative_areas", adminAreasData);
+
+		response.put("contacts", contacts.getContent());
+
+		return response;
+
 	}
 
 	public Map<String, Object> getContactsByIds(HttpServletRequest request, MultiValueMap<String, String> headers,
@@ -440,18 +464,7 @@ public class ContactService {
 			addressDto.setLocality(cont.getAddress().getLocality());
 			addressDto.setTown(cont.getAddress().getTown());
 
-			if (cont.getAddress().getTown() != null) {
-				adminAreasIds.add(cont.getAddress().getTown());
-			}
-			if (cont.getAddress().getLocality() != null) {
-				adminAreasIds.add(cont.getAddress().getLocality());
-			}
-			if (cont.getAddress().getCountryCode() != null) {
-				adminAreasIds.add(cont.getAddress().getCountryCode());
-			}
-			if (cont.getAddress().getAdministrativeArea() != null) {
-				adminAreasIds.add(cont.getAddress().getAdministrativeArea());
-			}
+			adminAreasIds = extractAreasIds(cont, adminAreasIds);
 
 			addressDto.setAddress(cont.getAddress().getAddress());
 			addressDto.setAddressMetadataDto(addressMetadataDto);
@@ -496,6 +509,22 @@ public class ContactService {
 		return finalData;
 	}
 
+	private Set<Long> extractAreasIds(Contact cont, Set<Long> adminAreasIds) {
+		if (cont.getAddress().getTown() != null) {
+			adminAreasIds.add(cont.getAddress().getTown());
+		}
+		if (cont.getAddress().getLocality() != null) {
+			adminAreasIds.add(cont.getAddress().getLocality());
+		}
+		if (cont.getAddress().getCountryCode() != null) {
+			adminAreasIds.add(cont.getAddress().getCountryCode());
+		}
+		if (cont.getAddress().getAdministrativeArea() != null) {
+			adminAreasIds.add(cont.getAddress().getAdministrativeArea());
+		}
+		return adminAreasIds;
+	}
+
 	private List<AdministrativeAreaDto> getAdministrativeAreasData(Set<Long> adminAreasIds,
 			MultiValueMap<String, String> headers) {
 		logger.info("Number of admin area IDs============>: {}", adminAreasIds.size());
@@ -529,6 +558,41 @@ public class ContactService {
 			return administrativeAreas;
 		}
 
+	}
+
+	private List<UserDto> getUpdatedByData(Set<Long> ids,
+			MultiValueMap<String, String> headers) {
+		logger.info("Get update by IDs, size is============>: {}", ids.size());
+
+		headers.add("Content-Type", "application/json");
+
+		Map<String, String> flattenedHeaders = new HashMap<>();
+		headers.forEach((key, values) -> {
+			flattenedHeaders.put(key, String.join(",", values));
+		});
+
+		try {
+			String stringIds = this.getStringFromList(ids);
+
+			logger.info("Request body as a string ============>: {}", stringIds);
+
+			List<UserDto> results = usersDataClient.getUsersByIds(stringIds, flattenedHeaders);
+
+			return results;
+
+		} catch (Exception e) {
+			logger.error("Error occurred while fetching users: {}",
+					e.getMessage());
+			List<UserDto> results = new ArrayList<>();
+			return results;
+		}
+
+	}
+
+	private String getStringFromList(Set<Long> ids) {
+		return ids.stream()
+				.map(String::valueOf)
+				.collect(Collectors.joining(","));
 	}
 
 }

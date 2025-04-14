@@ -47,13 +47,9 @@ public class ContactController {
 			logger.info("Calling createcontact service===============> ");
 			return new ResponseEntity<ContactSaveResponse>(contactService.createContact(request, contactDto),
 					HttpStatus.CREATED);
-
 		} catch (Exception ex) {
-			logger.error(ex.getMessage());
-			message.setName("Error");
 			message.setMessage(ex.getMessage());
-			return ResponseEntity.status(403).body(message);
-
+			return ResponseEntity.status(501).body(message);
 		}
 
 	}
@@ -66,13 +62,9 @@ public class ContactController {
 		try {
 			contactService.updateContact(request, contactDto, id);
 		} catch (Exception ex) {
-			logger.error(ex.getMessage());
-			message.setName("Error");
 			message.setMessage(ex.getMessage());
-			return ResponseEntity.status(403).body(message);
-
+			return ResponseEntity.status(501).body(message);
 		}
-		message.setName("Success");
 		message.setMessage("Contact updated successfully");
 		return ResponseEntity.ok(message);
 	}
@@ -84,13 +76,9 @@ public class ContactController {
 		try {
 			contactService.deleteContact(request, id);
 		} catch (Exception ex) {
-			logger.error(ex.getMessage());
-			message.setName("Error");
 			message.setMessage(ex.getMessage());
 			return ResponseEntity.status(403).body(message);
-
 		}
-		message.setName("Success");
 		message.setMessage("Contact deleted successfully");
 		return ResponseEntity.ok(message);
 	}
@@ -98,31 +86,26 @@ public class ContactController {
 	@GetMapping("/get")
 	public ResponseEntity<?> getContact(HttpServletRequest request, @RequestParam Long id) {
 		Message message = new Message();
-
 		try {
 			return ResponseEntity.ok(contactService.getContact(request, id));
 		} catch (Exception ex) {
-			logger.error(ex.getMessage());
-			message.setName("Error");
 			message.setMessage(ex.getMessage());
-			return ResponseEntity.status(403).body(message);
-
+			return ResponseEntity.status(501).body(message);
 		}
-
 	}
 
 	@GetMapping("/get-contacts")
-	public ResponseEntity<?> getContact(HttpServletRequest request) {
+	public ResponseEntity<?> getContact(
+			HttpServletRequest request,
+			@RequestHeader MultiValueMap<String, String> headers,
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "10") int size) {
 		Message message = new Message();
-
 		try {
-			return ResponseEntity.ok(contactService.getContact(request));
+			return ResponseEntity.ok(contactService.getContact(request, headers, page, size));
 		} catch (Exception ex) {
-			logger.error(ex.getMessage());
-			message.setName("Error");
 			message.setMessage(ex.getMessage());
-			return ResponseEntity.status(403).body(message);
-
+			return ResponseEntity.status(501).body(message);
 		}
 
 	}
@@ -131,6 +114,7 @@ public class ContactController {
 	public ResponseEntity<?> getContactsByIds(HttpServletRequest request,
 			@RequestHeader MultiValueMap<String, String> headers,
 			@RequestParam String contactIds) {
+		Message message = new Message();
 		try {
 			logger.info("Fetching all contactIds  of size {} ========> " + contactIds);
 			List<Long> ids = Arrays.stream(contactIds.split(","))
@@ -143,10 +127,8 @@ public class ContactController {
 			Map<String, Object> contacts = contactService.getContactsByIds(request, headers, ids);
 			return ResponseEntity.ok(contacts);
 		} catch (Exception ex) {
-			Message message = new Message();
-			message.setName("Error");
 			message.setMessage(ex.getMessage());
-			return ResponseEntity.status(403).body(message);
+			return ResponseEntity.status(501).body(message);
 		}
 	}
 }
