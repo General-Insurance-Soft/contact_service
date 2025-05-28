@@ -12,13 +12,17 @@ import org.springframework.data.repository.query.Param;
 import app.g_agent.contact.model.Contact;
 
 public interface ContactRepository extends JpaRepository<Contact, Long> {
-	Optional<Contact> getContactById(Long id);
 
-	Optional<Contact> getContactByIdAndOrganizationId(Long id, Long organizationId);
+	@Query("SELECT c FROM Contact c WHERE c.id = :id AND c.isDeleted = 0")
+	Optional<Contact> getContactById(@Param("id") Long id);
 
-	Page<Contact> getByOrganizationId(Pageable pageable, Long organizationId);
+	@Query("SELECT c FROM Contact c WHERE c.id = :id AND c.organizationId = :orgId AND c.isDeleted = 0")
+	Optional<Contact> getContactByIdAndOrganizationId(@Param("id") Long id, @Param("orgId") Long organizationId);
 
-	@Query("SELECT c FROM Contact c WHERE c.id IN :ids AND c.organizationId = :orgId")
+	@Query("SELECT c FROM Contact c WHERE c.organizationId = :orgId AND c.isDeleted = 0")
+	Page<Contact> getByOrganizationId(Pageable pageable, @Param("orgId") Long organizationId);
+
+	@Query("SELECT c FROM Contact c WHERE c.id IN :ids AND c.organizationId = :orgId  AND c.isDeleted = 0")
 	List<Contact> findByIdsAndOrganizationId(@Param("ids") List<Long> ids, @Param("orgId") Long organizationId);
 
 }
