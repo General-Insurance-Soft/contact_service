@@ -6,6 +6,7 @@ import java.util.Set;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import app.g_agent.contact.commons.Gender;
+import jakarta.persistence.Column;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.validation.Valid;
@@ -59,6 +60,9 @@ public class ContactDto {
 	private Long updatedBy;
 
 	private Set<ContactGroupDto> contactGroupDto;
+
+	@Column(name = "is_deleted")
+	private Long isDeleted;
 
 	public String getFirstName() {
 		return firstName;
@@ -170,6 +174,14 @@ public class ContactDto {
 
 	public void setUpdatedBy(Long updatedBy) {
 		this.updatedBy = updatedBy;
+	}
+
+	public Long getIsDeleted() {
+		return isDeleted;
+	}
+
+	public void setIsDeleted(Long isDeleted) {
+		this.isDeleted = isDeleted;
 	}
 
 }

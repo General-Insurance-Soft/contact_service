@@ -282,8 +282,11 @@ public class ContactService {
 				Long.valueOf((int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id")));
 
 		if (contactOpt.isPresent()) {
-			addressMetadataService.deleteAddressMetadata(contactOpt.get().getAddress().getAddressMetadata());
-			contactRepository.delete(contactOpt.get());
+			Contact contact = contactOpt.get();
+			contact.setIsDeleted(1L);
+			//addressMetadataService.deleteAddressMetadata(contactOpt.get().getAddress().getAddressMetadata());
+			contactRepository.save(contact);
+			// contactRepository.delete(contactOpt.get());
 		} else {
 			throw new Exception("The contact cannot be found");
 		}

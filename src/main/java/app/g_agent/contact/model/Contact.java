@@ -78,6 +78,9 @@ public class Contact {
 	@JsonManagedReference
 	private Set<ContactGroup> contactGroup = new HashSet<>();
 
+	@Column(name = "is_deleted", nullable = false)
+	private Long isDeleted = 0L;
+
 	public String getFirstName() {
 		return firstName;
 	}
@@ -196,6 +199,14 @@ public class Contact {
 
 	public void setOrganizationId(Long organizationId) {
 		this.organizationId = organizationId;
+	}
+
+	public Long getIsDeleted() {
+		return isDeleted;
+	}
+
+	public void setIsDeleted(Long isDeleted) {
+		this.isDeleted = isDeleted;
 	}
 
 }
