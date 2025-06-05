@@ -63,7 +63,7 @@ public class ContactGroupController {
 		} catch (Exception ex) {
 
 			message.setMessage(ex.getMessage());
-			return ResponseEntity.status(403).body(message);
+			return ResponseEntity.status(501).body(message);
 
 		}
 		message.setMessage("Contact Group updated successfully");

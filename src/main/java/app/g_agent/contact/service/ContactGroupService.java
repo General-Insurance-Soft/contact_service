@@ -149,7 +149,11 @@ public class ContactGroupService {
 
 	public void updateContactGroup(HttpServletRequest request, ContactGroupDto contactGroupDto, Long id)
 			throws Exception {
-		ContactGroup contactGroup = this.getContactGroupById(id);
+
+		int organizationId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id");
+
+		ContactGroup contactGroup = contactGroupRepository.findByIdAndOrganizationId(id, organizationId);
+
 		if (contactGroupDto.getContact() != null) {
 			if (!contactGroupDto.getContact().isEmpty()) {
 				Set<Contact> contacts = new HashSet<>(contactRepository.findAllById(contactGroupDto.getContact()));
