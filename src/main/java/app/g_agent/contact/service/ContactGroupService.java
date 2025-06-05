@@ -1,16 +1,26 @@
 package app.g_agent.contact.service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.util.MultiValueMap;
+import org.springframework.data.domain.Page;
 
 import app.g_agent.contact.dto.ContactGroupDto;
+import app.g_agent.contact.dto.UserDto;
 import app.g_agent.contact.model.Contact;
 import app.g_agent.contact.model.ContactGroup;
 import app.g_agent.contact.repository.ContactGroupRepository;
@@ -21,6 +31,9 @@ import jakarta.servlet.http.HttpServletRequest;
 public class ContactGroupService {
 
 	private static final Logger logger = LoggerFactory.getLogger(ContactGroupService.class);
+
+	@Autowired
+	RemoteContactService remoteContactService;
 
 	private ContactGroupRepository contactGroupRepository;
 	private ContactRepository contactRepository;
@@ -57,15 +70,46 @@ public class ContactGroupService {
 
 	}
 
-	public List<ContactGroup> getContactGroupByOrganizationId(HttpServletRequest request) throws Exception {
+	public Map<String, Object> getContactGroupByOrganizationId(HttpServletRequest request,
+			MultiValueMap<String, String> headers, int page, int size)
+			throws Exception {
 
-		Optional<List<ContactGroup>> contactGroup = contactGroupRepository.getContactGroupByOrganizationId(
+		Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+
+		List<Object[]> contactGroup = contactGroupRepository.findAllWithContactCount(pageable,
 				Long.valueOf((int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id")));
-		if (contactGroup.isPresent()) {
-			return contactGroup.get();
-		} else {
-			throw new Exception("The Contact group does not exist");
+
+		Set<Long> updatedByUsers = new HashSet<Long>();
+
+		List<Map<String, Object>> responseRows = new ArrayList<>();
+
+		for (Object[] row : contactGroup) {
+			Map<String, Object> rowData = new HashMap();
+			ContactGroup group = (ContactGroup) row[0];
+			Long contactCount = (Long) row[1];
+
+			// [{"id":1,"name":"dfd","createdAt":"2025-06-05T17:04:32.379088","updatedAt":"2025-06-05T17:04:32.379088","organizationId":2,"updatedBy":2},0]
+			rowData.put("id", group.getId());
+			rowData.put("name", group.getName());
+			rowData.put("createdAt", group.getCreatedAt());
+			rowData.put("updatedAt", group.getUpdatedAt());
+			rowData.put("organizationId", group.getOrganizationId());
+			rowData.put("updatedBy", group.getUpdatedBy());
+			rowData.put("contactCount", contactCount);
+
+			updatedByUsers.add(group.getUpdatedBy());
+
+			responseRows.add(rowData);
 		}
+
+		List<UserDto> updatedByUsersData = remoteContactService.getUpdatedByData(updatedByUsers, headers);
+
+		Map<String, Object> responseRapper = new HashMap<>();
+
+		responseRapper.put("data", responseRows);
+		responseRapper.put("updatedByUsers", updatedByUsersData);
+
+		return responseRapper;
 
 	}
 

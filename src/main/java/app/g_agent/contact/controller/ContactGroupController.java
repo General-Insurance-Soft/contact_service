@@ -3,12 +3,14 @@ package app.g_agent.contact.controller;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.MultiValueMap;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -114,10 +116,13 @@ public class ContactGroupController {
 	}
 
 	@GetMapping("/get-list")
-	public ResponseEntity<?> getContactGroupByOrganization(HttpServletRequest request) {
+	public ResponseEntity<?> getContactGroupByOrganization(HttpServletRequest request,
+	@RequestHeader MultiValueMap<String, String> headers,
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "10") int size) {
 
 		try {
-			return ResponseEntity.ok(contactGroupService.getContactGroupByOrganizationId(request));
+			return ResponseEntity.ok(contactGroupService.getContactGroupByOrganizationId(request,headers, page, size));
 		} catch (Exception ex) {
 			Message message = new Message();
 			message.setMessage(ex.getMessage());
