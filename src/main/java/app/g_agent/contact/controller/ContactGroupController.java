@@ -76,11 +76,11 @@ public class ContactGroupController {
 		logger.info("Delete contact group======>" + id);
 
 		try {
-			contactGroupService.deleteContactGroup(id);
+			contactGroupService.deleteContactGroup(request, id);
 		} catch (Exception ex) {
 
 			message.setMessage(ex.getMessage());
-			return ResponseEntity.status(403).body(message);
+			return ResponseEntity.status(501).body(message);
 
 		}
 		message.setMessage("Contact Group deleted successfully");
@@ -117,12 +117,12 @@ public class ContactGroupController {
 
 	@GetMapping("/get-list")
 	public ResponseEntity<?> getContactGroupByOrganization(HttpServletRequest request,
-	@RequestHeader MultiValueMap<String, String> headers,
+			@RequestHeader MultiValueMap<String, String> headers,
 			@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "10") int size) {
 
 		try {
-			return ResponseEntity.ok(contactGroupService.getContactGroupByOrganizationId(request,headers, page, size));
+			return ResponseEntity.ok(contactGroupService.getContactGroupByOrganizationId(request, headers, page, size));
 		} catch (Exception ex) {
 			Message message = new Message();
 			message.setMessage(ex.getMessage());

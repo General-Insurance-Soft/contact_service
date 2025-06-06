@@ -18,7 +18,7 @@ public interface ContactGroupRepository extends JpaRepository<ContactGroup, Long
 
     Optional<List<ContactGroup>> getContactGroupByOrganizationId(Long organizationId);
 
-    ContactGroup findByIdAndOrganizationId(Long id, int organizationId);
+    Optional<ContactGroup> findByIdAndOrganizationId(Long id, int organizationId);
 
     @Query("SELECT cg FROM ContactGroup cg LEFT JOIN FETCH cg.contact WHERE cg.id = :id AND cg.organizationId = :organizationId")
     Optional<ContactGroup> findByIdAndOrganizationIdWithContacts(@Param("id") Long id,

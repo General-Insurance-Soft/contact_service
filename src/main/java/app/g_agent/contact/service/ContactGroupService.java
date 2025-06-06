@@ -152,44 +152,57 @@ public class ContactGroupService {
 
 		int organizationId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id");
 
-		ContactGroup contactGroup = contactGroupRepository.findByIdAndOrganizationId(id, organizationId);
+		Optional<ContactGroup> contactGroupOpt = contactGroupRepository.findByIdAndOrganizationId(id, organizationId);
 
-		if (contactGroupDto.getContact() != null) {
-			if (!contactGroupDto.getContact().isEmpty()) {
-				Set<Contact> contacts = new HashSet<>(contactRepository.findAllById(contactGroupDto.getContact()));
-				contactGroup.setContact(contacts);
+		if (contactGroupOpt.isPresent()) {
+			ContactGroup contactGroup = contactGroupOpt.get();
+			if (contactGroupDto.getContact() != null) {
+				if (!contactGroupDto.getContact().isEmpty()) {
+					Set<Contact> contacts = new HashSet<>(contactRepository.findAllById(contactGroupDto.getContact()));
+					contactGroup.setContact(contacts);
+				}
+
 			}
 
-		}
+			if (contactGroupDto.getName() != null) {
+				if (contactGroupDto.getName().trim().replaceAll("\\s", "") != "") {
+					contactGroup.setName(contactGroupDto.getName());
+				}
 
-		if (contactGroupDto.getName() != null) {
-			if (contactGroupDto.getName().trim().replaceAll("\\s", "") != "") {
-				contactGroup.setName(contactGroupDto.getName());
 			}
+			logger.info("Valuew extracted from jwt for user-id ===============> "
+					+ jwtService.getTokenValue(jwtService.getJWT(request), "user-id"));
+			int userId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "user-id");
+			contactGroup.setUpdatedBy(Long.valueOf(userId));
 
-		}
-		logger.info("Valuew extracted from jwt for user-id ===============> "
-				+ jwtService.getTokenValue(jwtService.getJWT(request), "user-id"));
-		int userId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "user-id");
-		contactGroup.setUpdatedBy(Long.valueOf(userId));
-
-		try {
-			contactGroupRepository.save(contactGroup);
-		} catch (DataIntegrityViolationException ex) {
-			if (ex.getCause() instanceof org.hibernate.exception.ConstraintViolationException) {
-				logger.info("Role error ==========> id: " + ex.getMessage());
-				throw new Exception("This contact group already exists.");
+			try {
+				contactGroupRepository.save(contactGroup);
+			} catch (DataIntegrityViolationException ex) {
+				if (ex.getCause() instanceof org.hibernate.exception.ConstraintViolationException) {
+					logger.info("Role error ==========> id: " + ex.getMessage());
+					throw new Exception("This contact group already exists.");
+				}
+				throw ex; // Rethrow if not related to constraint violation
 			}
-			throw ex; // Rethrow if not related to constraint violation
+		} else {
+			throw new Exception("The contact cannot be found");
 		}
 
 	}
 
-	public void deleteContactGroup(Long id) throws Exception {
+	public void deleteContactGroup(HttpServletRequest request, Long id) throws Exception {
 
-		logger.info("Delete contact group id ===============> " + id);
+		logger.info("Delete contact group  =======>");
+		int organizationId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id");
 
-		contactGroupRepository.deleteById(id);
+		Optional<ContactGroup> contactGroupOpt = contactGroupRepository.findByIdAndOrganizationId(id, organizationId);
+
+		if (contactGroupOpt.isPresent()) {
+			ContactGroup contactGroup = contactGroupOpt.get();
+			contactGroupRepository.delete(contactGroup);
+		} else {
+			throw new Exception("The contact group cannot be found");
+		}
 
 	}
 
