@@ -59,6 +59,7 @@ public class ContactDto {
 	@JsonProperty(value = "updated_by")
 	private Long updatedBy;
 
+	@JsonProperty(value = "contact_group")
 	private Set<ContactGroupDto> contactGroupDto;
 
 	@Column(name = "is_deleted")

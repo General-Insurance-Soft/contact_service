@@ -29,9 +29,12 @@ import app.g_agent.contact.dto.AddressDto;
 import app.g_agent.contact.dto.AddressMetadataDto;
 import app.g_agent.contact.dto.AdministrativeAreaDto;
 import app.g_agent.contact.dto.ContactDto;
+import app.g_agent.contact.dto.ContactGroupDto;
 import app.g_agent.contact.model.Address;
 import app.g_agent.contact.model.AddressMetadata;
 import app.g_agent.contact.model.Contact;
+import app.g_agent.contact.model.ContactGroup;
+import app.g_agent.contact.repository.ContactGroupRepository;
 import app.g_agent.contact.repository.ContactRepository;
 import app.g_agent.contact.system.exception.DuplicateContactException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -54,16 +57,17 @@ public class ContactService {
 	private JwtService jwtService;
 	private AddressMetadataService addressMetadataService;
 	private AddressService addressService;
+	private ContactGroupRepository contactGroupRepository;
 	// private RestTemplate restTemplate;
 	@Autowired
 	private AdministrativeAreaClient administrativeAreaClient;
 
 	@Autowired
 	RemoteContactService remoteContactService;
-	
 
 	public ContactService(ContactRepository contactRepository, JwtService jwtService,
-			AddressMetadataService addressMetadataService, AddressService addressService
+			AddressMetadataService addressMetadataService, AddressService addressService,
+			ContactGroupRepository contactGroupRepository
 	// , RestTemplate restTemplate
 	) {
 		this.contactRepository = contactRepository;
@@ -71,6 +75,7 @@ public class ContactService {
 		this.jwtService = jwtService;
 		this.addressMetadataService = addressMetadataService;
 		this.addressService = addressService;
+		this.contactGroupRepository = contactGroupRepository;
 		// this.restTemplate = restTemplate;
 	}
 
@@ -118,6 +123,15 @@ public class ContactService {
 			address.setTown(contactDto.getAddressDto().getTown());
 			addressService.createAddress(address);
 			contact.setAddress(address);
+		}
+
+		if (contactDto.getContactGroupDto() != null) {
+			Set<Long> groupIds = contactDto.getContactGroupDto()
+					.stream()
+					.map(ContactGroupDto::getId)
+					.collect(Collectors.toSet());
+			Set<ContactGroup> contactGroups = new HashSet<>(contactGroupRepository.findAllById(groupIds));
+			contact.setContactGroup(contactGroups);
 		}
 
 		logger.debug("Value extracted from jwt for user-id ===============> "
@@ -287,7 +301,7 @@ public class ContactService {
 		if (contactOpt.isPresent()) {
 			Contact contact = contactOpt.get();
 			contact.setIsDeleted(1L);
-			//addressMetadataService.deleteAddressMetadata(contactOpt.get().getAddress().getAddressMetadata());
+			// addressMetadataService.deleteAddressMetadata(contactOpt.get().getAddress().getAddressMetadata());
 			contactRepository.save(contact);
 			// contactRepository.delete(contactOpt.get());
 		} else {
@@ -354,9 +368,9 @@ public class ContactService {
 
 	public Map<String, Object> getContact(HttpServletRequest request, MultiValueMap<String, String> headers, int page,
 			int size) throws Exception {
-		
+
 		Long orgId = Long.valueOf((int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id"));
-		logger.info("Get contact(s) service orgid =======> "+ orgId);
+		logger.info("Get contact(s) service orgid =======> " + orgId);
 		Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
 		Page<Contact> contactPage = contactRepository.getByOrganizationId(pageable, orgId);
 
@@ -366,11 +380,11 @@ public class ContactService {
 		Page<ContactDto> contacts = contactPage.map(cont -> {
 			ContactDto contactDto = new ContactDto();
 			AddressDto addressDto = new AddressDto();
-			
+
 			Set<AddressMetadataDto> addressMetadataDto = new HashSet<AddressMetadataDto>();
 
 			cont.getAddress().getAddressMetadata().forEach(meta -> {
-				logger.debug("Loop found contacts =======> "+ meta.getId());
+				logger.debug("Loop found contacts =======> " + meta.getId());
 				AddressMetadataDto addressMetaDto = new AddressMetadataDto();
 				addressMetaDto.setCreatedAt(meta.getCreatedAt());
 				addressMetaDto.setId(meta.getId());
@@ -565,9 +579,5 @@ public class ContactService {
 		}
 
 	}
-
-	
-
-	
 
 }
