@@ -358,6 +358,19 @@ public class ContactService {
 			contactDto.setPhone(contactOpt.get().getPhone());
 			contactDto.setSecondName(contactOpt.get().getSecondName());
 
+			Set<ContactGroupDto> contactGroupDtos = contactOpt.get().getContactGroup()
+					.stream()
+					.map(group -> {
+						ContactGroupDto dto = new ContactGroupDto();
+						dto.setId(group.getId());
+						dto.setName(group.getName());
+						// Add other fields as needed
+						return dto;
+					})
+					.collect(Collectors.toSet());
+
+			contactDto.setContactGroupDto(contactGroupDtos);
+
 			return contactDto;
 
 		} else {
@@ -424,6 +437,19 @@ public class ContactService {
 			contactDto.setLastName(cont.getLastName());
 			contactDto.setPhone(cont.getPhone());
 			contactDto.setSecondName(cont.getSecondName());
+
+			Set<ContactGroupDto> contactGroupDtos = cont.getContactGroup()
+					.stream()
+					.map(group -> {
+						ContactGroupDto dto = new ContactGroupDto();
+						dto.setId(group.getId());
+						dto.setName(group.getName());
+						// Add other fields as needed
+						return dto;
+					})
+					.collect(Collectors.toSet());
+
+			contactDto.setContactGroupDto(contactGroupDtos);
 
 			return contactDto;
 		});
