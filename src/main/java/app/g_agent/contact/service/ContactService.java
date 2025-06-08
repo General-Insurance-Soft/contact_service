@@ -279,6 +279,13 @@ public class ContactService {
 			contact.setSecondName(contactDto.getSecondName());
 		}
 
+		Set<Long> groupIds = contactDto.getContactGroupDto()
+				.stream()
+				.map(ContactGroupDto::getId)
+				.collect(Collectors.toSet());
+		Set<ContactGroup> contactGroups = new HashSet<>(contactGroupRepository.findAllById(groupIds));
+		contact.setContactGroup(contactGroups);
+
 		try {
 			contactRepository.save(contact);
 		} catch (DataIntegrityViolationException ex) {
