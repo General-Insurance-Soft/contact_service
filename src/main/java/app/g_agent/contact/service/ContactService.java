@@ -36,9 +36,11 @@ import app.g_agent.contact.model.Contact;
 import app.g_agent.contact.model.ContactGroup;
 import app.g_agent.contact.repository.ContactGroupRepository;
 import app.g_agent.contact.repository.ContactRepository;
+import app.g_agent.contact.repository.ContactSpecification;
 import app.g_agent.contact.system.exception.DuplicateContactException;
 import jakarta.servlet.http.HttpServletRequest;
 import app.g_agent.contact.dto.ContactSaveResponse;
+import app.g_agent.contact.dto.ContactSearchRequest;
 import app.g_agent.contact.dto.UserDto;
 
 import org.springframework.web.client.RestTemplate;
@@ -611,6 +613,25 @@ public class ContactService {
 			return administrativeAreas;
 		}
 
+	}
+
+	public List<ContactDto> searchContacts(String keyword) {
+
+		List<Contact> contacts = contactRepository.findAll(ContactSpecification.matchesKeyword(keyword));
+
+		return contacts.stream().map(
+				contact -> {
+					ContactDto contactDto = new ContactDto();
+					contactDto.setId(contact.getId());
+					contactDto.setFirstName(contact.getFirstName());
+					contactDto.setSecondName(contact.getSecondName());
+					contactDto.setLastName(contact.getLastName());
+					contactDto.setEmail(contact.getEmail());
+					contactDto.setPhone(contact.getPhone());
+					contactDto.setIdNumber(contact.getIdNumber());
+					// Add other fields as needed
+					return contactDto;
+				}).collect(Collectors.toList());
 	}
 
 }

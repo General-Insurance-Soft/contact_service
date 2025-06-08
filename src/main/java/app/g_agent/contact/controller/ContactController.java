@@ -28,6 +28,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 //import ContactSaveResponse from app.g_agent.contact.dto.ContactSaveResponse;
 import app.g_agent.contact.dto.ContactSaveResponse;
+import app.g_agent.contact.dto.ContactSearchRequest;
+import app.g_agent.contact.dto.UserDto;
+import app.g_agent.contact.model.Contact;
+import app.g_agent.contact.repository.ContactSpecification;
 
 @RestController
 @RequestMapping("/api/v1/contact")
@@ -130,5 +134,11 @@ public class ContactController {
 			message.setMessage(ex.getMessage());
 			return ResponseEntity.status(501).body(message);
 		}
+	}
+
+	@PostMapping("/search")
+	public ResponseEntity<List<ContactDto>> searchContacts(@RequestParam(required = false) String keyword) {
+		List<ContactDto> results = contactService.searchContacts(keyword);
+		return ResponseEntity.ok(results);
 	}
 }
