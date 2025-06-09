@@ -615,9 +615,11 @@ public class ContactService {
 
 	}
 
-	public List<ContactDto> searchContacts(String keyword) {
+	public List<ContactDto> searchContacts(HttpServletRequest request, String keyword) throws Exception{
 
-		List<Contact> contacts = contactRepository.findAll(ContactSpecification.matchesKeyword(keyword));
+		int orgId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id");
+		logger.info("The org id ==============> "+ orgId);
+		List<Contact> contacts = contactRepository.findAll(ContactSpecification.matchesKeyword(keyword, orgId));
 
 		return contacts.stream().map(
 				contact -> {

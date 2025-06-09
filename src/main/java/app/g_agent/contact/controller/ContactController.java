@@ -1,5 +1,6 @@
 package app.g_agent.contact.controller;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -137,8 +138,14 @@ public class ContactController {
 	}
 
 	@PostMapping("/search")
-	public ResponseEntity<List<ContactDto>> searchContacts(@RequestParam(required = false) String keyword) {
-		List<ContactDto> results = contactService.searchContacts(keyword);
+	public ResponseEntity<List<ContactDto>> searchContacts(HttpServletRequest request,
+			@RequestParam(required = false) String keyword) {
+		List<ContactDto> results=new ArrayList<>();
+		try {
+			results = contactService.searchContacts(request, keyword);
+		} catch (Exception e) {
+			logger.info("Error searching contacts " + e.getMessage());
+		}
 		return ResponseEntity.ok(results);
 	}
 }
