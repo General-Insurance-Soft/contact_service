@@ -139,8 +139,9 @@ public class ContactController {
 
 	@PostMapping("/search")
 	public ResponseEntity<List<ContactDto>> searchContacts(HttpServletRequest request,
+			@RequestHeader MultiValueMap<String, String> headers,
 			@RequestParam(required = false) String keyword) {
-		List<ContactDto> results=new ArrayList<>();
+		List<ContactDto> results = new ArrayList<>();
 		try {
 			results = contactService.searchContacts(request, keyword);
 		} catch (Exception e) {
