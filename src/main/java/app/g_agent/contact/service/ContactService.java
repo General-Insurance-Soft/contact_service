@@ -151,6 +151,7 @@ public class ContactService {
 		contact.setFirstName(contactDto.getFirstName());
 		contact.setGender(contactDto.getGender());
 		contact.setIdCard(contactDto.getIdCard());
+		contact.setKraCard(contactDto.getKraCard());
 		contact.setIdNumber(contactDto.getIdNumber());
 		contact.setLastName(contactDto.getLastName());
 		contact.setSecondName(contactDto.getSecondName());
@@ -269,6 +270,10 @@ public class ContactService {
 			contact.setIdCard(contactDto.getIdCard());
 		}
 
+		if (contactDto.getKraCard() != null) {
+			contact.setKraCard(contactDto.getKraCard());
+		}
+
 		if (contactDto.getIdNumber() != null) {
 			contact.setIdNumber(contactDto.getIdNumber());
 		}
@@ -362,6 +367,7 @@ public class ContactService {
 			contactDto.setGender(contactOpt.get().getGender());
 			contactDto.setId(contactOpt.get().getId());
 			contactDto.setIdCard(contactOpt.get().getIdCard());
+			contactDto.setKraCard(contactOpt.get().getKraCard());
 			contactDto.setIdNumber(contactOpt.get().getIdNumber());
 			contactDto.setLastName(contactOpt.get().getLastName());
 			contactDto.setPhone(contactOpt.get().getPhone());
@@ -442,6 +448,7 @@ public class ContactService {
 			contactDto.setGender(cont.getGender());
 			contactDto.setId(cont.getId());
 			contactDto.setIdCard(cont.getIdCard());
+			contactDto.setKraCard(cont.getKraCard());
 			contactDto.setIdNumber(cont.getIdNumber());
 			contactDto.setLastName(cont.getLastName());
 			contactDto.setPhone(cont.getPhone());
@@ -536,6 +543,7 @@ public class ContactService {
 			contactDto.setGender(cont.getGender());
 			contactDto.setId(cont.getId());
 			contactDto.setIdCard(cont.getIdCard());
+			contactDto.setKraCard(cont.getKraCard());
 			contactDto.setIdNumber(cont.getIdNumber());
 			contactDto.setLastName(cont.getLastName());
 			contactDto.setPhone(cont.getPhone());

@@ -52,6 +52,9 @@ public class ContactDto {
 	@JsonProperty("id_card") // uri to id image blob/storage uri
 	private String idCard;
 
+	@JsonProperty("kra_number")
+	private String kraCard;
+
 	private LocalDateTime createdAt;
 
 	private LocalDateTime updatedAt;
@@ -143,6 +146,14 @@ public class ContactDto {
 
 	public void setIdCard(String idCard) {
 		this.idCard = idCard;
+	}
+
+	public String getKraCard() {
+		return kraCard;
+	}
+
+	public void setKraCard(String kraCard) {
+		this.kraCard = kraCard;
 	}
 
 	public Long getId() {

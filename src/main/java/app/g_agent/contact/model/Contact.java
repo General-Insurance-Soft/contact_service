@@ -58,7 +58,11 @@ public class Contact {
 	@Column(name = "id_number")
 	private String idNumber;
 
+	@Column(name = "id_card")
 	private String idCard;
+
+	@Column(name = "kra_card")
+	private String kraCard;
 
 	private Long updatedBy;
 
@@ -143,6 +147,14 @@ public class Contact {
 
 	public void setIdCard(String idCard) {
 		this.idCard = idCard;
+	}
+
+	public String getKraCard() {
+		return kraCard;
+	}
+
+	public void setKraCard(String kraCard) {
+		this.kraCard = kraCard;
 	}
 
 	public Long getId() {
