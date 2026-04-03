@@ -68,6 +68,12 @@ public class ContactDto {
 	@Column(name = "is_deleted")
 	private Long isDeleted;
 
+	@Column(name = "kra_version_id")
+	private String kraVersionId;
+
+	@Column(name = "id_card_version_id")
+	private String idVersionId;
+
 	public String getFirstName() {
 		return firstName;
 	}
@@ -130,6 +136,22 @@ public class ContactDto {
 
 	public void setIdNumber(String idNumber) {
 		this.idNumber = idNumber;
+	}
+
+	public String getKraVersionId() {
+		return kraVersionId;
+	}
+
+	public void setKraVersionId(String kraVersionId) {
+		this.kraVersionId = kraVersionId;
+	}
+
+	public String getIdVersionId() {
+		return idVersionId;
+	}
+
+	public void setIdVersionId(String idVersionId) {
+		this.idVersionId = idVersionId;
 	}
 
 	public Set<ContactGroupDto> getContactGroupDto() {

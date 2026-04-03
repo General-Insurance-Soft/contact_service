@@ -69,6 +69,12 @@ public class Contact {
 	@Column(name = "organization_id")
 	private Long organizationId;
 
+	@Column(name = "kra_version_id")
+	private String kraVersionId;
+
+	@Column(name = "id_card_version_id")
+	private String idVersionId;
+
 	@CreatedDate
 	@Column(updatable = false, name = "created_at", nullable = false)
 	private LocalDateTime createdAt;
@@ -155,6 +161,22 @@ public class Contact {
 
 	public void setKraCard(String kraCard) {
 		this.kraCard = kraCard;
+	}
+
+	public String getKraVersionId() {
+		return kraVersionId;
+	}
+
+	public void setKraVersionId(String kraVersionId) {
+		this.kraVersionId = kraVersionId;
+	}
+
+	public String getIdVersionId() {
+		return idVersionId;
+	}
+
+	public void setIdVersionId(String idVersionId) {
+		this.idVersionId = idVersionId;
 	}
 
 	public Long getId() {
