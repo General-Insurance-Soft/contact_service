@@ -24,6 +24,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.multipart.MultipartFile;
 
 import app.g_agent.contact.dto.AddressDto;
 import app.g_agent.contact.dto.AddressMetadataDto;
@@ -60,6 +61,7 @@ public class ContactService {
 	private AddressMetadataService addressMetadataService;
 	private AddressService addressService;
 	private ContactGroupRepository contactGroupRepository;
+	private ContactDocumentService contactDocumentService;
 	// private RestTemplate restTemplate;
 	@Autowired
 	private AdministrativeAreaClient administrativeAreaClient;
@@ -69,7 +71,7 @@ public class ContactService {
 
 	public ContactService(ContactRepository contactRepository, JwtService jwtService,
 			AddressMetadataService addressMetadataService, AddressService addressService,
-			ContactGroupRepository contactGroupRepository
+			ContactGroupRepository contactGroupRepository, ContactDocumentService contactDocumentService
 	// , RestTemplate restTemplate
 	) {
 		this.contactRepository = contactRepository;
@@ -78,6 +80,7 @@ public class ContactService {
 		this.addressMetadataService = addressMetadataService;
 		this.addressService = addressService;
 		this.contactGroupRepository = contactGroupRepository;
+		this.contactDocumentService = contactDocumentService;
 		// this.restTemplate = restTemplate;
 	}
 
@@ -92,8 +95,9 @@ public class ContactService {
 
 	}
 
-	@Transactional
-	public ContactSaveResponse createContact(HttpServletRequest request, ContactDto contactDto) throws Exception {
+	@Transactional(rollbackFor = Exception.class)
+	public ContactSaveResponse createContact(HttpServletRequest request, ContactDto contactDto,
+			List<MultipartFile> files) throws Exception {
 		logger.info("Attempting to createcontact ===============> ");
 		Contact contact = new Contact();
 
@@ -160,6 +164,7 @@ public class ContactService {
 
 		try {
 			contactRepository.save(contact);
+			contactDocumentService.uploadFiles(request, contact.getId(), files);
 			logger.debug("Contact after saving: {}",
 					contact.getFirstName() + " " + contact.getLastName() + " " + contact.getId());
 			return new ContactSaveResponse() {
@@ -177,8 +182,9 @@ public class ContactService {
 
 	}
 
-	@Transactional
-	public void updateContact(HttpServletRequest request, ContactDto contactDto, Long id) throws Exception {
+	@Transactional(rollbackFor = Exception.class)
+	public void updateContact(HttpServletRequest request, ContactDto contactDto, Long id,
+			List<MultipartFile> files) throws Exception {
 		Optional<Contact> contactOpt = contactRepository.getContactByIdAndOrganizationId(id,
 				Long.valueOf((int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id")));
 
@@ -297,6 +303,7 @@ public class ContactService {
 
 		try {
 			contactRepository.save(contact);
+			contactDocumentService.uploadFiles(request, id, files);
 		} catch (DataIntegrityViolationException ex) {
 			if (ex.getCause() instanceof org.hibernate.exception.ConstraintViolationException) {
 				logger.info("Role error ==========> id: " + ex.getMessage());
@@ -306,7 +313,6 @@ public class ContactService {
 		}
 
 	}
-
 	@Transactional
 	public void deleteContact(HttpServletRequest request, Long id) throws Exception {
 		logger.info("Delete contact service  =======>");
@@ -396,6 +402,11 @@ public class ContactService {
 			throw new Exception("The contact does not exist");
 
 		}
+
+	}
+
+	public void deleteContactFile(HttpServletRequest request, Long id, String fileField) throws Exception {
+		contactDocumentService.deleteFile(request, id, fileField);
 	}
 
 	public Map<String, Object> getContact(HttpServletRequest request, MultiValueMap<String, String> headers, int page,
