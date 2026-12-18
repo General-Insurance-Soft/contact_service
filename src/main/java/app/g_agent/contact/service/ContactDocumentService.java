@@ -1,6 +1,7 @@
 package app.g_agent.contact.service;
 
 import java.net.URI;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -28,8 +29,11 @@ import software.amazon.awssdk.auth.credentials.ProfileCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectResponse;
+import software.amazon.awssdk.services.s3.presigner.S3Presigner;
+import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
 
 @Service
 public class ContactDocumentService {
@@ -115,6 +119,32 @@ public class ContactDocumentService {
 				}
 				throw exception;
 			}
+		}
+	}
+
+	public String createPresignedGetUrl(String fileUrl) {
+		if (fileUrl == null || fileUrl.isBlank()) {
+			return fileUrl;
+		}
+
+		Matcher matcher = ENDPOINT_PATTERN.matcher(endpointUrl.trim());
+		if (!matcher.find()) {
+			throw new IllegalStateException("Invalid Backblaze S3 endpoint URL.");
+		}
+
+		try (S3Presigner presigner = S3Presigner.builder()
+				.endpointOverride(URI.create(endpointUrl))
+				.region(Region.of(matcher.group(1)))
+				.credentialsProvider(ProfileCredentialsProvider.create("gisca"))
+				.build()) {
+			GetObjectPresignRequest presignRequest = GetObjectPresignRequest.builder()
+					.signatureDuration(Duration.ofMinutes(120))
+					.getObjectRequest(GetObjectRequest.builder()
+							.bucket(bucketName)
+							.key(getObjectKey(fileUrl))
+							.build())
+					.build();
+			return presigner.presignGetObject(presignRequest).url().toString();
 		}
 	}
 

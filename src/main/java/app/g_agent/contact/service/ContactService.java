@@ -374,8 +374,8 @@ public class ContactService {
 			contactDto.setFirstName(contactOpt.get().getFirstName());
 			contactDto.setGender(contactOpt.get().getGender());
 			contactDto.setId(contactOpt.get().getId());
-			contactDto.setIdCard(contactOpt.get().getIdCard());
-			contactDto.setKraCard(contactOpt.get().getKraCard());
+			contactDto.setIdCard(contactDocumentService.createPresignedGetUrl(contactOpt.get().getIdCard()));
+			contactDto.setKraCard(contactDocumentService.createPresignedGetUrl(contactOpt.get().getKraCard()));
 			contactDto.setIdNumber(contactOpt.get().getIdNumber());
 			contactDto.setKraVersionId(contactOpt.get().getKraVersionId());
 			contactDto.setIdVersionId(contactOpt.get().getIdVersionId());
