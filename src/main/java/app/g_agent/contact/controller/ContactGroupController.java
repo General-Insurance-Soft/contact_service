@@ -98,7 +98,17 @@ public class ContactGroupController {
 			return ResponseEntity.status(403).body(message);
 
 		}
+	}
 
+	@GetMapping("/get-contact-ids")
+	public ResponseEntity<?> getContactGroupContactIds(HttpServletRequest request, @RequestParam Long id) {
+		try {
+			return ResponseEntity.ok(contactGroupService.getContactIdsForGroup(request, id));
+		} catch (Exception ex) {
+			Message message = new Message();
+			message.setMessage(ex.getMessage());
+			return ResponseEntity.status(403).body(message);
+		}
 	}
 
 	@GetMapping("/getbyorg")

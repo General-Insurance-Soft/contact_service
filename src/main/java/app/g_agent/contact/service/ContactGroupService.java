@@ -18,6 +18,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.util.MultiValueMap;
 import org.springframework.data.domain.Page;
+import org.springframework.transaction.annotation.Transactional;
 
 import app.g_agent.contact.dto.ContactGroupDto;
 import app.g_agent.contact.dto.UserDto;
@@ -113,16 +114,9 @@ public class ContactGroupService {
 
 	}
 
+	@Transactional(rollbackFor = Exception.class)
 	public void createContactGroup(HttpServletRequest request, ContactGroupDto contactGroupDto) throws Exception {
 		ContactGroup contactGroup = new ContactGroup();
-		if (contactGroupDto.getContact() != null) {
-			if (!contactGroupDto.getContact().isEmpty()) {
-				Set<Contact> contacts = new HashSet<>(contactRepository.findAllById(contactGroupDto.getContact()));
-				contactGroup.setContact(contacts);
-			}
-
-		}
-
 		contactGroup.setName(contactGroupDto.getName());
 		logger.info("Value extracted from jwt for user-id ===============> "
 				+ jwtService.getTokenValue(jwtService.getJWT(request), "user-id"));
@@ -132,6 +126,9 @@ public class ContactGroupService {
 
 		int userId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "user-id");
 		int organizationId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id");
+		Set<Contact> contacts = getContactsForOrganization(
+				contactGroupDto.getContact(), Long.valueOf(organizationId));
+		contactGroup.setContact(contacts);
 		contactGroup.setUpdatedBy(Long.valueOf(userId));
 		contactGroup.setOrganizationId(Long.valueOf(organizationId));
 
@@ -144,9 +141,26 @@ public class ContactGroupService {
 			}
 			throw ex; // Rethrow if not related to constraint violation
 		}
+		contacts.forEach(contact -> contact.getContactGroup().add(contactGroup));
+		contactRepository.saveAll(contacts);
 
 	}
 
+	private Set<Contact> getContactsForOrganization(Set<Long> contactIds, Long organizationId) throws Exception {
+		if (contactIds == null || contactIds.isEmpty()) {
+			return new HashSet<>();
+		}
+
+		Set<Long> uniqueContactIds = new HashSet<>(contactIds);
+		List<Contact> contacts = contactRepository.findByIdsAndOrganizationId(
+				new ArrayList<>(uniqueContactIds), organizationId);
+		if (contacts.size() != uniqueContactIds.size()) {
+			throw new Exception("One or more selected contacts could not be found in this organization.");
+		}
+		return new HashSet<>(contacts);
+	}
+
+	@Transactional(rollbackFor = Exception.class)
 	public void updateContactGroup(HttpServletRequest request, ContactGroupDto contactGroupDto, Long id)
 			throws Exception {
 
@@ -156,12 +170,16 @@ public class ContactGroupService {
 
 		if (contactGroupOpt.isPresent()) {
 			ContactGroup contactGroup = contactGroupOpt.get();
+			Set<Contact> contactsToSave = new HashSet<>();
 			if (contactGroupDto.getContact() != null) {
-				if (!contactGroupDto.getContact().isEmpty()) {
-					Set<Contact> contacts = new HashSet<>(contactRepository.findAllById(contactGroupDto.getContact()));
-					contactGroup.setContact(contacts);
-				}
-
+				Set<Contact> previousContacts = new HashSet<>(contactGroup.getContact());
+				Set<Contact> updatedContacts = getContactsForOrganization(
+						contactGroupDto.getContact(), Long.valueOf(organizationId));
+				previousContacts.forEach(contact -> contact.getContactGroup().remove(contactGroup));
+				updatedContacts.forEach(contact -> contact.getContactGroup().add(contactGroup));
+				contactsToSave.addAll(previousContacts);
+				contactsToSave.addAll(updatedContacts);
+				contactGroup.setContact(updatedContacts);
 			}
 
 			if (contactGroupDto.getName() != null) {
@@ -184,26 +202,46 @@ public class ContactGroupService {
 				}
 				throw ex; // Rethrow if not related to constraint violation
 			}
+			contactRepository.saveAll(contactsToSave);
 		} else {
 			throw new Exception("The contact cannot be found");
 		}
 
 	}
 
+	@Transactional(rollbackFor = Exception.class)
 	public void deleteContactGroup(HttpServletRequest request, Long id) throws Exception {
 
 		logger.info("Delete contact group  =======>");
 		int organizationId = (int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id");
 
-		Optional<ContactGroup> contactGroupOpt = contactGroupRepository.findByIdAndOrganizationId(id, organizationId);
+		Long groupOrganizationId = Long.valueOf(organizationId);
+		Optional<ContactGroup> contactGroupOpt = contactGroupRepository
+				.findByIdAndOrganizationIdWithContacts(id, groupOrganizationId);
 
 		if (contactGroupOpt.isPresent()) {
 			ContactGroup contactGroup = contactGroupOpt.get();
+			Set<Contact> contacts = new HashSet<>(contactGroup.getContact());
+			contacts.forEach(contact -> contact.getContactGroup().remove(contactGroup));
+			contactGroup.setContact(new HashSet<>());
+			contactRepository.saveAllAndFlush(contacts);
 			contactGroupRepository.delete(contactGroup);
 		} else {
 			throw new Exception("The contact group cannot be found");
 		}
 
+	}
+
+	public List<Long> getContactIdsForGroup(HttpServletRequest request, Long groupId) throws Exception {
+		Long organizationId = Long.valueOf(
+				(int) jwtService.getTokenValue(jwtService.getJWT(request), "organization-id"));
+		ContactGroup contactGroup = contactGroupRepository
+				.findByIdAndOrganizationIdWithContacts(groupId, organizationId)
+				.orElseThrow(() -> new Exception("The contact group cannot be found"));
+		return contactGroup.getContact().stream()
+				.map(Contact::getId)
+				.filter(id -> id != null)
+				.toList();
 	}
 
 }
