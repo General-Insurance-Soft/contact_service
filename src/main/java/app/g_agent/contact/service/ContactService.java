@@ -151,6 +151,7 @@ public class ContactService {
 		contact.setOrganizationId(Long.valueOf(orgId));
 		contact.setUpdatedBy(Long.valueOf(userId));
 		contact.setPhone(contactDto.getPhone());
+		contact.setDateOfBirth(contactDto.getDateOfBirth());
 		contact.setEmail(contactDto.getEmail());
 		contact.setFirstName(contactDto.getFirstName());
 		contact.setGender(contactDto.getGender());
@@ -261,6 +262,9 @@ public class ContactService {
 		if (contactDto.getPhone() != null) {
 			contact.setPhone(contactDto.getPhone());
 		}
+		if (contactDto.isDateOfBirthProvided()) {
+			contact.setDateOfBirth(contactDto.getDateOfBirth());
+		}
 
 		if (contactDto.getEmail() != null) {
 			contact.setEmail(contactDto.getEmail());
@@ -370,6 +374,7 @@ public class ContactService {
 			contactDto.setUpdatedAt(contactOpt.get().getUpdatedAt());
 			contactDto.setUpdatedBy(contactOpt.get().getUpdatedBy());
 			contactDto.setCreatedAt(contactOpt.get().getCreatedAt());
+			contactDto.setDateOfBirth(contactOpt.get().getDateOfBirth());
 			contactDto.setEmail(contactOpt.get().getEmail());
 			contactDto.setFirstName(contactOpt.get().getFirstName());
 			contactDto.setGender(contactOpt.get().getGender());
@@ -458,6 +463,7 @@ public class ContactService {
 			updatedByUsers.add(cont.getUpdatedBy());
 
 			contactDto.setCreatedAt(cont.getCreatedAt());
+			contactDto.setDateOfBirth(cont.getDateOfBirth());
 			contactDto.setEmail(cont.getEmail());
 			contactDto.setFirstName(cont.getFirstName());
 			contactDto.setGender(cont.getGender());
@@ -555,6 +561,7 @@ public class ContactService {
 			contactDto.setUpdatedAt(cont.getUpdatedAt());
 			contactDto.setUpdatedBy(cont.getUpdatedBy());
 			contactDto.setCreatedAt(cont.getCreatedAt());
+			contactDto.setDateOfBirth(cont.getDateOfBirth());
 			contactDto.setEmail(cont.getEmail());
 			contactDto.setFirstName(cont.getFirstName());
 			contactDto.setGender(cont.getGender());
@@ -657,6 +664,7 @@ public class ContactService {
 					contactDto.setLastName(contact.getLastName());
 					contactDto.setEmail(contact.getEmail());
 					contactDto.setPhone(contact.getPhone());
+					contactDto.setDateOfBirth(contact.getDateOfBirth());
 					contactDto.setIdNumber(contact.getIdNumber());
 					// Add other fields as needed
 					return contactDto;

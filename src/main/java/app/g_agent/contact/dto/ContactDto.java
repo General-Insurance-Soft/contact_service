@@ -1,8 +1,10 @@
 package app.g_agent.contact.dto;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import app.g_agent.contact.commons.Gender;
@@ -40,6 +42,10 @@ public class ContactDto {
 	@NotBlank(message = "Phone is required")
 	@Pattern(regexp = "^(?:\\\\+254|0)(7|1)[0-9]{8}$", message = "Invalid  phone number. Must start with +254 or 0, followed by 7 or 1, and 8 digits.")
 	private String phone;
+
+	@JsonProperty("date_of_birth")
+	private LocalDate dateOfBirth;
+	private boolean dateOfBirthProvided;
 
 	@JsonProperty("address")
 	@Valid
@@ -120,6 +126,20 @@ public class ContactDto {
 
 	public String getPhone() {
 		return this.phone;
+	}
+
+	public LocalDate getDateOfBirth() {
+		return dateOfBirth;
+	}
+
+	public void setDateOfBirth(LocalDate dateOfBirth) {
+		this.dateOfBirth = dateOfBirth;
+		this.dateOfBirthProvided = true;
+	}
+
+	@JsonIgnore
+	public boolean isDateOfBirthProvided() {
+		return dateOfBirthProvided;
 	}
 
 	public AddressDto getAddressDto() {

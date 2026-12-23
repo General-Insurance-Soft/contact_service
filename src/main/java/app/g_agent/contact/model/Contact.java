@@ -1,5 +1,6 @@
 package app.g_agent.contact.model;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
@@ -51,6 +52,9 @@ public class Contact {
 	private String email;
 
 	private String phone;
+
+	@Column(name = "date_of_birth")
+	private LocalDate dateOfBirth;
 
 	@OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
 	private Address address;
@@ -137,6 +141,14 @@ public class Contact {
 
 	public String getPhone() {
 		return this.phone;
+	}
+
+	public LocalDate getDateOfBirth() {
+		return dateOfBirth;
+	}
+
+	public void setDateOfBirth(LocalDate dateOfBirth) {
+		this.dateOfBirth = dateOfBirth;
 	}
 
 	public void setAddress(Address address) {
